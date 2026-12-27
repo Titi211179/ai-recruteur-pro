@@ -289,6 +289,11 @@ import contextlib
 # ═══════════════════════════════════════════════════════════════════════
 # V80: RETRY WRAPPER — Protection contre API overloaded / rate limit
 # ═══════════════════════════════════════════════════════════════════════
+def _v80_model_reflexion_permanente(model):
+    """Opus 5.6 et Fable 5.2 réfléchissent toujours : cette réflexion compte dans max_tokens."""
+    return (model or "").lower().startswith(('claude-opus-5', 'claude-fable-5'))
+
+
 def _v80_model_supports_temperature(model):
     """Opus 4.7+ a déprécié le paramètre 'temperature' (adaptive thinking).
     Retourne False pour ces modèles → on l'omet de l'appel API."""
@@ -43895,6 +43900,8 @@ QUESTION MOTIVATION : Cible le risque de fuite SPÉCIFIQUE à ce profil. Un job-
             # V80: Dynamic model and max_tokens from plan
             _std_model = get_plan_param('model_standard', 'claude-sonnet-4-6')
             _std_max_tokens = get_plan_param('max_tokens_standard', 16000)
+            if _v80_model_reflexion_permanente(_std_model):
+                _std_max_tokens = max(_std_max_tokens, 64000)  # place pour la réflexion + la réponse
             collected_text = ""
             _std_kwargs = {
                 "model": _std_model,
@@ -43908,6 +43915,9 @@ QUESTION MOTIVATION : Cible le risque de fuite SPÉCIFIQUE à ce profil. Un job-
                 for text in stream.text_stream:
                     collected_text += text
                 final_message = stream.get_final_message()
+            
+            if final_message.stop_reason == 'refusal':
+                return {"score_global": 0, "analyse_synthese": "Le modèle choisi a refusé cette analyse. Choisissez un autre modèle dans la barre de gauche.", "points_forts": [], "points_faibles": [], "hard_skills": [], "soft_skills": [], "incompatibilites_comportementales": [], "score_adequation_comportementale": 0, "alertes_cv": [], "approfondissements": []}
             
             # Check troncature
             if hasattr(final_message, 'stop_reason') and final_message.stop_reason != 'end_turn':
@@ -43923,7 +43933,7 @@ QUESTION MOTIVATION : Cible le risque de fuite SPÉCIFIQUE à ce profil. Un job-
                 return result
         except anthropic.APIStatusError as e:
             if e.status_code == 529: time.sleep(2); continue
-            return {"score_global": 0, "analyse_synthese": f"Erreur API {e.status_code}", "points_forts": [], "points_faibles": [], "hard_skills": [], "soft_skills": [], "incompatibilites_comportementales": [], "score_adequation_comportementale": 0, "alertes_cv": [], "approfondissements": []}
+            return {"score_global": 0, "analyse_synthese": f"Erreur API {e.status_code} : {e.message[:300]}", "points_forts": [], "points_faibles": [], "hard_skills": [], "soft_skills": [], "incompatibilites_comportementales": [], "score_adequation_comportementale": 0, "alertes_cv": [], "approfondissements": []}
         except: pass
     return {"score_global": 0, "analyse_synthese": "Erreur", "points_forts": [], "points_faibles": [], "hard_skills": [], "soft_skills": [], "incompatibilites_comportementales": [], "score_adequation_comportementale": 0, "alertes_cv": [], "approfondissements": []}
 
@@ -44170,7 +44180,7 @@ with st.sidebar:
         _max_tests_prof = _plan_info.get('max_tests_perso_profiler', 0)
         _portfolio = 'illimité' if _plan_info.get('portfolio_max', 0) >= 999 else str(_plan_info.get('portfolio_max', 0))
         _model_raw = _plan_info.get('model_standard') or 'N/A'
-        _model_label = _model_raw.replace('claude-', '').split('-2')[0].title()
+        _model_label = re.sub(r'-\d{8}$', '', _model_raw.replace('claude-', '')).title()
         
         _limits_html = f"""
         <div style="background:{_badge_bg}; border:1px solid {_badge_color}33; border-radius:8px; padding:10px; margin-bottom:10px;">
@@ -44461,7 +44471,9 @@ L'auteur n'a aucun accès à votre facture et ne paie rien.
         'claude-haiku-4-5-20251001':   ('⚡ Haiku 4.5',   '#00B4B8'),  # rapide, léger
         'claude-sonnet-4-6':           ('🚀 Sonnet 4.6',  '#4650B8'),  # dernier Sonnet
         'claude-opus-4-6':             ('💎 Opus 4.6',    '#ec4899'),  # flagship précédent
-        'claude-opus-4-7':             ('🧠 Opus 4.7',    '#a855f7'),  # flagship, le plus avancé
+        'claude-opus-4-7':             ('🧠 Opus 4.7',    '#a855f7'),  # flagship 4.x
+        'claude-opus-5-6':             ('🌟 Opus 5.6',    '#0ea5e9'),  # dernier Opus
+        'claude-fable-5-2':            ('🔮 Fable 5.2',   '#14b8a6'),  # le plus puissant, le plus cher
     }
     
     # Identifier quel modèle est utilisé par le forfait actif
@@ -44487,10 +44499,10 @@ L'auteur n'a aucun accès à votre facture et ne paie rien.
     _MODEL_CHOICES = {
         "auto": f"🔄 Auto (plan = {_plan_info_sidebar.get('model_standard', 'sonnet-4-6')})",
     }
-    # Opus réservé aux plans payants (pro/expert/enterprise). 'enterprise' = alias 'expert'.
+    # Opus et Fable réservés aux profils pro/expert/enterprise. 'enterprise' = alias 'expert'.
     _is_premium = _user_plan_sidebar in ('pro', 'expert', 'enterprise')
     for _mc_id, (_mc_name, _mc_col) in _HEALTH_MODELS.items():
-        if 'opus' in _mc_id and not _is_premium:
+        if ('opus' in _mc_id or 'fable' in _mc_id) and not _is_premium:
             continue
         _MODEL_CHOICES[_mc_id] = _mc_name
     
@@ -44510,8 +44522,10 @@ L'auteur n'a aucun accès à votre facture et ne paie rien.
     
     # Feedback visuel du modèle effectif
     _effective = _selected_model if _selected_model != 'auto' else _plan_info_sidebar.get('model_standard', 'claude-sonnet-4-6')
-    _eff_label = _effective.replace('claude-', '').split('-2')[0].title()
+    _eff_label = re.sub(r'-\d{8}$', '', _effective.replace('claude-', '')).title()
     st.caption(f"▶ Modèle effectif : **{_eff_label}**")
+    if _v80_model_reflexion_permanente(_effective):
+        st.caption("⏳ Ce modèle réfléchit avant de répondre : l'analyse peut être plus longue. Anthropic conserve les données 30 jours.")
     
     # Bouton test de charge — teste TOUJOURS les 3 modèles
     if api_key:
@@ -44538,7 +44552,7 @@ L'auteur n'a aucun accès à votre facture et ne paie rien.
                         _hm_kwargs["temperature"] = 0
                     _hm_resp = _health_client.messages.create(**_hm_kwargs)
                     _hm_latency = _time_health.time() - _hm_start
-                    _hm_text = (_hm_resp.content[0].text if _hm_resp.content else "").strip()
+                    _hm_text = "".join(_b.text for _b in _hm_resp.content if _b.type == "text").strip()
                     
                     if _hm_latency < 3:
                         _hm_status = "🟢"
