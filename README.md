@@ -1,5 +1,7 @@
 # AI Recruteur Pro V80
 
+**Gratuit et open source.** Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7.
+
 Application Streamlit d'aide au recrutement : analyse de CV, comparaison avec une fiche de poste, préparation d'entretien et exports HTML. Interface en français.
 
 ## Fonctions
@@ -44,34 +46,40 @@ AI Recruteur Pro croise un algorithme d'analyse de profil et l'IA pour construir
 
 Ces scénarios sont des estimations pour préparer l'échange, pas des certitudes.
 
-## Installation (Windows, PowerShell)
+## Installation
 
-```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-$env:AI_RECRUTEUR_ADMIN_PASSWORD = "choisissez-un-mot-de-passe"
-.venv\Scripts\python -m streamlit run AI-Recruteur-Pro-v80-full_V47C.py
-```
+Il faut [Python 3.11 ou plus récent](https://www.python.org/downloads/) et une [clé API Claude](https://platform.claude.com). La clé est facturée à l'usage par Anthropic ; le programme, lui, est gratuit.
 
-Le compte administrateur s'appelle `Thierry Djebouri`. Sans `AI_RECRUTEUR_ADMIN_PASSWORD`, un mot de passe aléatoire est tiré et la connexion est impossible.
+1. Cliquez sur **Code**, puis **Download ZIP**, et décompressez le dossier.
+2. Sur Windows, double-cliquez sur `lancer.bat`. Sur macOS ou Linux, tapez `sh lancer.sh`. La première installation prend quelques minutes.
+3. Choisissez votre identifiant et votre mot de passe.
+4. Collez votre clé API Claude dans la barre de gauche, puis chargez vos CV.
 
-La clé API Anthropic se saisit dans l'application. L'OCR demande en plus Tesseract et Poppler.
+Sans clé API, l'algorithme local fonctionne, mais pas les analyses par l'IA. La clé n'est pas enregistrée : elle est redemandée à chaque nouvelle session.
 
-## Variables d'environnement
+Pour lire les CV scannés avec l'OCR local, installez aussi Tesseract et Poppler (facultatif).
 
-| Variable | Usage |
+## Réglages facultatifs
+
+| Variable d'environnement | Usage |
 |---|---|
-| `AI_RECRUTEUR_ADMIN_PASSWORD` | Mot de passe administrateur (nécessaire) |
 | `FRANCE_TRAVAIL_CLIENT_ID`, `FRANCE_TRAVAIL_CLIENT_SECRET` | API France Travail |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | API Adzuna |
 | `INSEE_SIRENE_TOKEN` | API SIRENE |
+| `AI_RECRUTEUR_ADMIN_USER`, `AI_RECRUTEUR_ADMIN_PASSWORD` | Compte créé automatiquement au premier lancement |
+
+Le programme est prévu pour un usage sur votre ordinateur. Si vous l'installez sur un serveur, créez le compte par ces variables avant de l'ouvrir au public : sinon, le premier visiteur devient administrateur.
 
 ## Limites
 
-- Les comptes créés dans le panneau d'administration ne sont gardés que pendant la session.
+- Les comptes sont enregistrés sur votre ordinateur, dans `comptes_locaux.json`, avec des mots de passe chiffrés de façon irréversible (hachés).
+- Les CV analysés par l'IA sont envoyés à l'API d'Anthropic. Informez les candidats.
+- N'utilisez jamais les indices HPI, TDAH, DYS, TSA ou l'origine pour choisir ou écarter une personne : c'est interdit par la loi dans de nombreux pays.
 - Les profils psychométriques sont déduits du texte du CV. Ce sont des indications, pas un test validé : la décision doit rester humaine.
 - Les CV sont des données personnelles (RGPD). En Europe, l'IA de recrutement relève des systèmes à haut risque de l'AI Act.
 
-## Droits
+## Auteur et licence
 
-© 2024-2026 Thierry Djebouri, TDJ Solutions. Tous droits réservés. La publication du code n'accorde aucune licence d'utilisation, de copie ou de modification.
+Créé par **Thierry Djebouri** en 4 semaines de codage avec Claude Opus 4.7.
+
+Logiciel libre, open source et gratuit, sous [licence MIT](LICENSE). Partout dans le monde, chacun peut le copier, l'utiliser, le modifier et le partager, en conservant la mention de l'auteur.

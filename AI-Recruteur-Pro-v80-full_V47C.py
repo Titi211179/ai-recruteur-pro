@@ -259,10 +259,10 @@ except ImportError:
 # • Fixes: probabilités max(0), diplômes word boundaries, âge vs XP
 #
 # ═══════════════════════════════════════════════════════════════════════════════
-# PROPRIÉTÉ INTELLECTUELLE
+# AUTEUR ET LICENCE
 # ═══════════════════════════════════════════════════════════════════════════════
-# © 2024-2026 — Algorithme NeuroProfiler™ — Tous droits réservés
-# Méthodologie propriétaire protégée — Dépôt INPI en cours
+# Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7
+# Logiciel libre et gratuit — licence MIT (voir le fichier LICENSE)
 # 40 500+ lignes — 3 000+ marqueurs — 38 dimensions psychométriques
 # ═══════════════════════════════════════════════════════════════════════════════
 warnings.filterwarnings('ignore', message='Ignoring wrong pointing object')
@@ -292,7 +292,7 @@ import contextlib
 def _v80_model_supports_temperature(model):
     """Opus 4.7+ a déprécié le paramètre 'temperature' (adaptive thinking).
     Retourne False pour ces modèles → on l'omet de l'appel API."""
-    return 'opus-4-7' not in (model or "").lower()
+    return re.search(r'(opus-4-[78]|(opus|sonnet|haiku|fable)-[5-9])', (model or "").lower()) is None
 
 
 def _v80_retry_api_stream(client, model, max_tokens, temperature, messages, label="LLM", max_retries=3, retry_delays=None):
@@ -7449,12 +7449,12 @@ def generate_copyright_html(watermark):
         user_connected = 'Utilisateur'
     
     return f'''
-    <!-- PROTECTION COPYRIGHT V80 -->
+    <!-- AUTEUR ET LICENCE -->
     <div style="margin-top:30px; padding:15px; background:linear-gradient(135deg, #F9F9F5, #F1F0E9); border:1px solid #e2e8f0; border-radius:8px; font-size:0.75em; color:#64748b;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
-                <strong>© 2025-2026 NeuroProfiler™ V80</strong> — Méthodologie propriétaire protégée<br>
-                <span style="font-size:0.9em;">Reproduction, copie ou ingénierie inverse strictement interdites</span>
+                <strong>NeuroProfiler V80</strong> — Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7<br>
+                <span style="font-size:0.9em;">Logiciel libre et gratuit (licence MIT) : copie, utilisation et modification autorisées</span>
             </div>
             <div style="text-align:right; font-family:monospace; font-size:0.85em;">
                 <div>ID: <strong>{watermark['full']}</strong></div>
@@ -7465,60 +7465,11 @@ def generate_copyright_html(watermark):
             <span style="color:#009093; font-size:1.1em;"><strong>👤 Rapport généré par : {user_connected}</strong></span>
         </div>
     </div>
-    <!-- WATERMARK INVISIBLE -->
-    <div style="position:absolute; opacity:0; pointer-events:none; user-select:none;" aria-hidden="true" data-np-id="{watermark['id']}" data-np-hash="{watermark['hash']}">
-        NP58-PROTECTED-{watermark['full']}-DO-NOT-COPY
-    </div>
     '''
 
 def generate_invisible_watermark_css():
-    """
-    V80: CSS pour watermark invisible en filigrane sur le rapport.
-    """
-    return '''
-    /* WATERMARK PROTECTION V80 */
-    .report-container::before {
-        content: "NEUROPROFILER™ PROTECTED";
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%) rotate(-45deg);
-        font-size: 8em;
-        color: rgba(0,0,0,0.02);
-        pointer-events: none;
-        user-select: none;
-        z-index: -1;
-        white-space: nowrap;
-    }
-    /* Anti-selection pour les données sensibles */
-    .protected-data {
-        -webkit-user-select: none;
-        -moz-user-select: none;
-        -ms-user-select: none;
-        user-select: none;
-    }
-    /* Masquer lors de l'impression */
-    @media print {
-        .no-print { display: none !important; }
-        .report-container::after {
-            content: "Document confidentiel - ID: attr(data-report-id)";
-            position: fixed;
-            bottom: 10px;
-            right: 10px;
-            font-size: 8px;
-            color: #ccc;
-        }
-    }
-    '''
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# V80: MODULE NEURO-PROFILER - Analyse comportementale avancée
-# ═══════════════════════════════════════════════════════════════════════════════
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# V80: EXTRACTION DES SCORES DEPUIS LES TESTS DE PERSONNALITÉ
-# Supporte: AssessFirst, DISC, MBTI, Big Five, MyPrint, Predictive Index, etc.
-# ═══════════════════════════════════════════════════════════════════════════════
+    """Logiciel libre : plus de filigrane ni de blocage de la copie dans les rapports."""
+    return ""
 
 def extract_personality_test_scores(perso_text):
     """
@@ -18075,7 +18026,7 @@ def calculate_matching_percentages(cv_text, job_requirements=None):
 # ═══════════════════════════════════════════════════════════════════════════════
 # Architecture: 3 tiers (Essentiel / Pro / Expert)
 # Modèle BYOK: Le CLIENT paie sa propre clé API Anthropic directement.
-# TDJ Solutions ne paie AUCUN coût API. Le forfait = accès au logiciel.
+# Le logiciel est gratuit : seul l'usage de l'API est payé par l'utilisateur à Anthropic.
 # Le client crée son compte Anthropic, génère sa clé, la colle dans la sidebar.
 # Anthropic facture le client. TDJ facture le forfait SaaS.
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -18196,7 +18147,7 @@ PLAN_FEATURES = {
         # --- Params techniques API ---
         "max_tokens_standard": 32000,
         "max_tokens_profiler": 16000,  # V80-SPLIT: 16K par appel (2 appels × 16K = 32K budget total)
-        "model_standard": "claude-opus-4-5-20251101",
+        "model_standard": "claude-opus-4-7",
         "model_profiler": "claude-sonnet-4-6",
     },
     "expert": {
@@ -18252,7 +18203,7 @@ PLAN_FEATURES = {
         # --- Params techniques API ---
         "max_tokens_standard": 32000,
         "max_tokens_profiler": 16000,
-        "model_standard": "claude-opus-4-5-20251101",
+        "model_standard": "claude-opus-4-7",
         "model_profiler": "claude-sonnet-4-6",
     },
 }
@@ -18326,8 +18277,8 @@ def show_upgrade_message(feature_label, required_plan=None):
     if required_plan is None:
         required_plan = "pro"
     plan_info = PLAN_FEATURES.get(required_plan, PLAN_FEATURES['pro'])
-    st.info(f"🔒 **{feature_label}** — Disponible à partir du plan {plan_info['label']}")
-    st.caption(f"Contactez-nous pour upgrader votre plan : contact@tdj-solutions.com")
+    st.info(f"🔒 **{feature_label}** — Disponible avec le profil {plan_info['label']}")
+    st.caption("Gratuit : l'administrateur peut changer votre profil dans l'onglet Administration.")
 
 def feature_lock_label(feature_name, base_label):
     """V80: Ajoute le badge 🔒 Plan au label si feature verrouillée"""
@@ -18350,34 +18301,41 @@ PLAN_MAX_ACCOUNTS = {
     "expert": 50,  # V80: alias
 }
 
-# V80: ADMIN — Seul Thierry peut créer des comptes
-ADMIN_USERNAME = "Thierry Djebouri"
+# Comptes enregistrés sur cet ordinateur (mots de passe hashés, jamais en clair)
+COMPTES_FICHIER = os.environ.get('AI_RECRUTEUR_COMPTES') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'comptes_locaux.json')
 
-# V80: Users de base (seed) — les nouveaux seront ajoutés via le panel admin
-_SEED_USERS = {
-    "Thierry Djebouri": {
-        "password": os.environ.get('AI_RECRUTEUR_ADMIN_PASSWORD', '') or uuid.uuid4().hex,
-        "display_name": "Thierry Djebouri",
+def _enregistrer_comptes():
+    """Enregistre les comptes dans le fichier local (écriture atomique)."""
+    _tmp = COMPTES_FICHIER + '.tmp'
+    with open(_tmp, 'w', encoding='utf-8') as _f:
+        json.dump(USERS, _f, ensure_ascii=False, indent=2)
+    os.replace(_tmp, COMPTES_FICHIER)
+
+def _compte_admin(nom, mot_de_passe):
+    """Construit le premier compte : administrateur avec toutes les fonctions."""
+    return {
+        "password": _hash_password(mot_de_passe),
+        "display_name": nom,
         "plan": "enterprise",
-        "tenant_id": "tdj-admin-001",
+        "tenant_id": f"tenant-{uuid.uuid4().hex[:8]}",
         "role": "admin",
-    },
-}
+    }
 
-# V80: Charger les users depuis session_state ou seed
-if 'all_users' not in st.session_state:
-    st.session_state.all_users = dict(_SEED_USERS)
+USERS = {}
+if os.path.exists(COMPTES_FICHIER):
+    try:
+        with open(COMPTES_FICHIER, encoding='utf-8') as _f:
+            USERS = json.load(_f)
+    except (OSError, ValueError) as _e:
+        st.error(f"❌ Fichier des comptes illisible : {COMPTES_FICHIER} ({_e}). Supprimez-le pour recréer un compte.")
+        st.stop()
+elif os.environ.get('AI_RECRUTEUR_ADMIN_PASSWORD'):
+    # Installation automatisée : compte créé depuis les variables d'environnement
+    _nom_env = os.environ.get('AI_RECRUTEUR_ADMIN_USER') or 'admin'
+    USERS[_nom_env] = _compte_admin(_nom_env, os.environ['AI_RECRUTEUR_ADMIN_PASSWORD'])
+    _enregistrer_comptes()
 
-# Référence courte
-USERS = st.session_state.all_users
-
-# V80: Hash des mots de passe au premier lancement (migration transparente)
-if 'passwords_hashed_v80' not in st.session_state:
-    for username, data in USERS.items():
-        pwd = data['password']
-        if not pwd.startswith('$2') and not pwd.startswith('sha256:'):
-            USERS[username]['password'] = _hash_password(pwd)
-    st.session_state.passwords_hashed_v80 = True
+ADMIN_USERNAME = next((_u for _u, _d in USERS.items() if _d.get('role') == 'admin'), None)
 
 # V80: Helpers admin — comptage par plan
 def count_users_by_plan(plan):
@@ -18411,6 +18369,7 @@ def add_user(username, password, display_name, plan, role="user"):
         "tenant_id": tenant_id,
         "role": role,
     }
+    _enregistrer_comptes()
     return True, f"✅ Utilisateur '{username}' créé sur le plan {PLAN_FEATURES[plan]['label']}"
 
 def delete_user(username):
@@ -18420,6 +18379,7 @@ def delete_user(username):
     if username not in USERS:
         return False, f"❌ Utilisateur '{username}' introuvable"
     del USERS[username]
+    _enregistrer_comptes()
     return True, f"✅ Utilisateur '{username}' supprimé"
 
 def change_user_plan(username, new_plan):
@@ -18431,6 +18391,7 @@ def change_user_plan(username, new_plan):
     if not can_add_user(new_plan) and USERS[username]['plan'] != new_plan:
         return False, f"❌ Limite atteinte pour le plan {new_plan}"
     USERS[username]['plan'] = new_plan
+    _enregistrer_comptes()
     return True, f"✅ Plan de '{username}' changé en {PLAN_FEATURES[new_plan]['label']}"
 
 API_KEY = ""  # V80: Clé API via sidebar, jamais en dur dans le code
@@ -18440,6 +18401,40 @@ def check_login():
     if 'logged_in' not in st.session_state:
         st.session_state.logged_in = False
     return st.session_state.logged_in
+
+def _ouvrir_session(username):
+    """Ouvre la session de l'utilisateur."""
+    _d = USERS[username]
+    st.session_state.logged_in = True
+    st.session_state.username = username
+    st.session_state.display_name = _d["display_name"]
+    st.session_state.user_plan = _d.get("plan", "starter")
+    st.session_state.tenant_id = _d.get("tenant_id", "default")
+    st.session_state.user_role = _d.get("role", "user")
+
+def page_premier_lancement():
+    """Premier lancement : l'utilisateur choisit son identifiant et son mot de passe."""
+    _, _col, _ = st.columns([1, 2, 1])
+    with _col:
+        st.title("🧠 AI Recruteur Pro V80")
+        st.markdown("**Bienvenue !** Créez votre compte. Il reste sur cet ordinateur. Votre clé API Claude vous sera demandée juste après, dans la barre de gauche.")
+        with st.form("premier_compte"):
+            _nom = st.text_input("👤 Identifiant", key="premier_identifiant").strip()
+            _mdp = st.text_input("🔑 Mot de passe (6 caractères minimum)", type="password", key="premier_mdp")
+            _mdp2 = st.text_input("🔑 Confirmez le mot de passe", type="password", key="premier_mdp2")
+            if st.form_submit_button("Créer mon compte", use_container_width=True, type="primary"):
+                if not _nom:
+                    st.error("❌ Choisissez un identifiant")
+                elif len(_mdp) < 6:
+                    st.error("❌ Mot de passe trop court (6 caractères minimum)")
+                elif _mdp != _mdp2:
+                    st.error("❌ Les deux mots de passe sont différents")
+                else:
+                    USERS[_nom] = _compte_admin(_nom, _mdp)
+                    _enregistrer_comptes()
+                    _ouvrir_session(_nom)
+                    st.rerun()
+        st.caption("Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7 — logiciel libre et gratuit (licence MIT)")
 
 def login_page():
     """V80: Page de connexion + Panel Admin pour créer/gérer les utilisateurs"""
@@ -18537,7 +18532,7 @@ def login_page():
                         new_display = st.text_input("📛 Nom affiché", placeholder="Prénom N. (optionnel)")
                     with cu_col2:
                         new_password = st.text_input("🔑 Mot de passe *", type="password", placeholder="Min. 6 caractères")
-                        new_plan = st.selectbox("📋 Plan", options=["starter", "pro", "enterprise"], 
+                        new_plan = st.selectbox("📋 Plan", options=["starter", "pro", "enterprise"], index=2,
                                                 format_func=lambda x: f"{PLAN_FEATURES[x]['label']} — {PLAN_FEATURES[x]['description']}")
                     
                     create_submit = st.form_submit_button("✅ Créer le compte", use_container_width=True, type="primary")
@@ -18601,271 +18596,22 @@ def login_page():
         st.markdown("""
         <div style="text-align: center; margin-top: 30px; color: #718096; font-size: 0.9em;">
             <p><strong>conçu par Thierry Djebouri</strong></p>
-            <p style="margin-top:10px; opacity:0.7;">© 2025-2026 - Tous droits réservés</p>
-        </div>
-        """, unsafe_allow_html=True)
-    
-    # ═══════════════════════════════════════════════════════════════════
-    # V80: TABLEAU DE SYNTHÈSE DES FORFAITS — DARK MODE — FORT CONTRASTE
-    # ═══════════════════════════════════════════════════════════════════
-    
-    # --- Titre section ---
-    st.markdown("""
-    <div style="text-align:center; margin:40px auto 25px auto;">
-        <p style="font-size:0.95em; text-transform:uppercase; letter-spacing:3px; color:#22C7CB; font-weight:700; margin-bottom:8px;">💎 Choisissez votre forfait</p>
-        <h2 style="font-size:1.9em; font-weight:800; margin:0; color:#009093;">3 forfaits pour passer du simple CV \u00e0 la symbiose pr\u00e9dictive.</h2>
-        <p style="color:#64748b; font-size:1em; margin-top:8px;">Vous financez le r\u00e9el, nous pensons l\u2019impossible.</p>
-    </div>
-    """, unsafe_allow_html=True)
-    
-    # --- 3 cartes forfaits via st.columns ---
-    card_col1, card_col2, card_col3 = st.columns([1, 1, 1])
-    
-    with card_col1:
-        st.markdown("""
-        <div style="background:#0f1d2a; border-radius:16px; padding:30px 22px; border:2px solid #00B4B8; box-shadow:0 4px 24px rgba(34,197,94,0.12); min-height:760px; display:flex; flex-direction:column;">
-            <div style="text-align:center; margin-bottom:14px;">
-                <div style="font-size:2.5em; margin-bottom:4px;">🌱</div>
-                <h3 style="font-size:1.3em; font-weight:800; color:#34D6DA; margin:0;">Essentiel</h3>
-                <p style="font-size:0.95em; color:#94a3b8; margin:2px 0 0 0;">TPE / Recruteur indépendant</p>
-                <p style="font-size:0.85em; color:#64748b; margin:4px 0 0 0; font-style:italic;">Idéal pour débuter avec l'analyse IA de CVs</p>
-            </div>
-            <div style="text-align:center; margin:14px 0; padding:12px 0; border-top:1px solid #1e3a4d; border-bottom:1px solid #1e3a4d;">
-                <span style="font-size:2.5em; font-weight:900; color:#34D6DA;">99€</span>
-                <span style="font-size:0.95em; color:#94a3b8;">/mois HT</span>
-                <div style="font-size:0.85em; color:#64748b; margin-top:4px;">1 utilisateur inclus</div>
-            </div>
-            <div style="font-size:0.95em; line-height:2.2; color:#e2e8f0; flex:1;">
-                <div>✅ Analyse CV Essentiel <span style="color:#94a3b8; font-size:0.88em;">— extraction structurée par Claude Opus</span></div>
-                <div>✅ Contrôles qualité CV <span style="color:#94a3b8; font-size:0.88em;">— cohérence dates, structure, orthographe</span></div>
-                <div>✅ Détection IA <span style="color:#94a3b8; font-size:0.88em;">— 182 marqueurs (ChatGPT, Gemini, etc.)</span></div>
-                <div>✅ Big Five / OCEAN + RIASEC <span style="color:#94a3b8; font-size:0.88em;">— profilage psychométrique de base</span></div>
-                <div>✅ Portrait candidat + PDF <span style="color:#94a3b8; font-size:0.88em;">— rapport HTML brandé exportable</span></div>
-                <div>✅ Recherche offres emploi <span style="color:#94a3b8; font-size:0.88em;">— via France Travail API</span></div>
-                <div style="color:#64748b;">✗ Anti-Fraude PDF <span style="font-size:0.88em;">— disponible dès Pro</span></div>
-                <div style="color:#64748b;">✗ Profiler Prédictif <span style="font-size:0.88em;">— disponible dès Pro</span></div>
-                <div style="color:#64748b;">✗ Matching / Concordance <span style="font-size:0.88em;">— disponible dès Pro</span></div>
-                <div style="color:#64748b;">✗ Dark Triad <span style="font-size:0.88em;">— disponible dès Pro</span></div>
-            </div>
-            <div style="margin-top:14px; padding:10px; background:#0a2614; border-radius:8px; text-align:center; border:1px solid #00B4B8;">
-                <span style="font-size:0.95em; color:#34D6DA; font-weight:600;">📧 Support email — réponse sous 48h</span>
-            </div>
-            <div style="margin-top:8px; text-align:center; padding:8px; background:#1a1500; border-radius:6px; border:1px solid #ca8a04;">
-                <span style="font-size:0.92em; color:#fbbf24; font-weight:600;">💰 API: $0.35→0.80 /CV (6 modules actifs)</span>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-    
-    with card_col2:
-        st.markdown("""
-        <div style="background:#0a1929; border-radius:16px; padding:30px 22px; border:2px solid #00B4B8; position:relative; box-shadow:0 8px 32px rgba(6,182,212,0.2); min-height:760px; display:flex; flex-direction:column;">
-            <div style="position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg, #00B4B8, #009093); color:white; padding:4px 16px; border-radius:20px; font-size:0.85em; font-weight:700; letter-spacing:1px;">⭐ POPULAIRE</div>
-            <div style="text-align:center; margin-bottom:14px; margin-top:8px;">
-                <div style="font-size:2.5em; margin-bottom:4px;">🚀</div>
-                <h3 style="font-size:1.3em; font-weight:800; color:#22C7CB; margin:0;">Pro</h3>
-                <p style="font-size:0.95em; color:#94a3b8; margin:2px 0 0 0;">PME / Cabinet RH</p>
-                <p style="font-size:0.85em; color:#64748b; margin:4px 0 0 0; font-style:italic;">L'arsenal complet du recruteur augmenté</p>
-            </div>
-            <div style="text-align:center; margin:14px 0; padding:12px 0; border-top:1px solid #1e3a4d; border-bottom:1px solid #1e3a4d;">
-                <span style="font-size:2.5em; font-weight:900; color:#22C7CB;">299€</span>
-                <span style="font-size:0.95em; color:#94a3b8;">/mois HT</span>
-                <div style="font-size:0.85em; color:#64748b; margin-top:4px;">Jusqu'à 3 utilisateurs · 15 CV Profiler/mois</div>
-            </div>
-            <div style="font-size:0.95em; line-height:2.2; color:#e2e8f0; flex:1;">
-                <div style="font-weight:600; color:#22C7CB;">✅ Tout Essentiel inclus +</div>
-                <div>✅ <strong>Anti-Fraude PDF</strong> <span style="color:#94a3b8; font-size:0.88em;">— white fonting, micro-police, keyword stuffing</span></div>
-                <div>✅ <strong>Profiler Prédictif IA</strong> <span style="color:#94a3b8; font-size:0.88em;">— prédit le comportement en poste</span></div>
-                <div>✅ Concordance CV ↔ Profiler <span style="color:#94a3b8; font-size:0.88em;">— croisement double moteur</span></div>
-                <div>✅ Dark Triad <span style="color:#94a3b8; font-size:0.88em;">— détection traits sombres</span></div>
-                <div>✅ Détection HPI / TDAH / DYS <span style="color:#94a3b8; font-size:0.88em;">— atypies neurodéveloppementales</span></div>
-                <div>✅ Rapport individuel <span style="color:#94a3b8; font-size:0.88em;">— rapport HTML candidat détaillé</span></div>
-                <div style="color:#64748b;">✗ Matching Métier / Test Entreprises <span style="font-size:0.88em;">— Expert only</span></div>
-                <div style="color:#64748b;">✗ Recherche d'Emploi & Entreprises <span style="font-size:0.88em;">— Expert only</span></div>
-                <div style="color:#64748b;">✗ PANAS + Stroop / §5 §6 §7 <span style="font-size:0.88em;">— Expert only</span></div>
-                <div style="color:#64748b;">✗ Portfolio / Executive Summary <span style="font-size:0.88em;">— Expert only</span></div>
-            </div>
-            <div style="margin-top:14px; padding:10px; background:#062a3a; border-radius:8px; text-align:center; border:1px solid #00B4B8;">
-                <span style="font-size:0.95em; color:#22C7CB; font-weight:600;">💬 Support email + chat prioritaire</span>
-            </div>
-            <div style="margin-top:8px; text-align:center; padding:8px; background:#1a1500; border-radius:6px; border:1px solid #ca8a04;">
-                <span style="font-size:0.92em; color:#fbbf24; font-weight:600;">💰 API: $0.50→0.90 /CV (9 modules actifs)</span>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-    
-    with card_col3:
-        st.markdown("""
-        <div style="background:#150a24; border-radius:16px; padding:30px 22px; border:2px solid #a855f7; box-shadow:0 4px 24px rgba(168,85,247,0.12); min-height:760px; display:flex; flex-direction:column;">
-            <div style="text-align:center; margin-bottom:14px;">
-                <div style="font-size:2.5em; margin-bottom:4px;">🏢</div>
-                <h3 style="font-size:1.3em; font-weight:800; color:#c084fc; margin:0;">Expert</h3>
-                <p style="font-size:0.95em; color:#94a3b8; margin:2px 0 0 0;">Grand compte / Université / Cabinet de chasse</p>
-                <p style="font-size:0.85em; color:#64748b; margin:4px 0 0 0; font-style:italic;">La puissance totale — sans compromis</p>
-            </div>
-            <div style="text-align:center; margin:14px 0; padding:12px 0; border-top:1px solid #2d1a4a; border-bottom:1px solid #2d1a4a;">
-                <span style="font-size:2.5em; font-weight:900; color:#c084fc;">799€</span>
-                <span style="font-size:0.95em; color:#94a3b8;">/mois HT</span>
-                <div style="font-size:0.85em; color:#64748b; margin-top:4px;">Utilisateurs illimités · Portfolio illimité</div>
-            </div>
-            <div style="font-size:0.95em; line-height:2.2; color:#e2e8f0; flex:1;">
-                <div style="font-weight:600; color:#c084fc;">✅ Tout Pro inclus +</div>
-                <div>✅ <strong>§7 Crash Test + §5 Atypique + §6 Future-Proofing</strong> <span style="color:#94a3b8; font-size:0.88em;">— sections Profiler complètes</span></div>
-                <div>✅ <strong>Portrait LLM narratif</strong> <span style="color:#94a3b8; font-size:0.88em;">— portrait comportemental IA détaillé</span></div>
-                <div>✅ <strong>PANAS + Stroop Cognitif</strong> <span style="color:#94a3b8; font-size:0.88em;">— batterie psychométrique complète</span></div>
-                <div>✅ <strong>Portfolio multi-candidats + Executive Summary</strong> <span style="color:#94a3b8; font-size:0.88em;">— comparatif &amp; synthèse direction</span></div>
-                <div>✅ <strong>Analyse Marché France</strong> <span style="color:#94a3b8; font-size:0.88em;">— données France Travail en temps réel</span></div>
-                <div>✅ Veille Technologique + Compatibilité Équipe <span style="color:#94a3b8; font-size:0.88em;">— intelligence marché</span></div>
-                <div>✅ Synthèse RH Pro + White-label complet <span style="color:#94a3b8; font-size:0.88em;">— votre identité, vos rapports</span></div>
-                <div>✅ Support dédié 24/7 + API SIRENE <span style="color:#94a3b8; font-size:0.88em;">— account manager + vérification INSEE</span></div>
-            </div>
-            <div style="margin-top:14px; padding:10px; background:#1a0a30; border-radius:8px; text-align:center; border:1px solid #a855f7;">
-                <span style="font-size:0.95em; color:#c084fc; font-weight:600;">👑 Account Manager dédié · SLA garanti</span>
-            </div>
-            <div style="margin-top:8px; text-align:center; padding:8px; background:#1a1500; border-radius:6px; border:1px solid #ca8a04;">
-                <span style="font-size:0.92em; color:#fbbf24; font-weight:600;">💰 API: $0.90→1.60 /CV (16 modules actifs)</span>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-    
-    
-    # --- Bandeau BYOK — DARK ---
-    st.markdown("""
-    <div style="margin:20px auto; padding:14px 20px; background:linear-gradient(135deg, #0c2d48, #1A237E); border-radius:12px; text-align:center; border:1px solid #009093;">
-        <p style="margin:0; color:#55D6D9; font-size:0.95em; font-weight:700;">\U0001f511 Mod\u00e8le BYOK \u2014 Vous utilisez votre propre cl\u00e9 API Anthropic</p>
-        <p style="margin:6px 0 0 0; color:#cbd5e1; font-size:0.92em;">La consommation API est factur\u00e9e directement par Anthropic sur votre compte. TDJ Solutions facture uniquement l\u2019acc\u00e8s au logiciel.</p>
-    </div>
-    """, unsafe_allow_html=True)
-    
-    # --- Tableau comparatif + Fiches modules — DARK MODE ---
-    st.markdown("""
-    <style>
-        .full-width-table { 
-            margin-left: -4rem; margin-right: -4rem; width: calc(100% + 8rem); 
-        }
-        @media (max-width: 768px) { 
-            .full-width-table { margin-left: -1rem; margin-right: -1rem; width: calc(100% + 2rem); }
-        }
-    </style>
-    """, unsafe_allow_html=True)
-    
-    tab_col, info_col = st.columns([3, 2.5])
-    
-    with tab_col:
-        # V80: Tableau découpé en blocs pour compatibilité Streamlit (les gros blocs HTML peuvent ne pas se rendre)
-        st.markdown("""
-        <div style="background:#0b1121; border-radius:16px; overflow:hidden; box-shadow:0 4px 24px rgba(0,0,0,0.3); border:1px solid #1A237E;">
-            <div style="padding:14px 20px; background:linear-gradient(135deg, #1A237E, #009093); text-align:center;">
-                <h3 style="margin:0; color:#ffffff; font-size:1.1em; font-weight:800;">&#x1F4CA; Comparatif d&#233;taill&#233; des 16 modules</h3>
-            </div>
-            <table style="width:100%; border-collapse:collapse; font-size:0.92em;">
-                <thead>
-                    <tr style="background:#0a1628;">
-                        <th style="padding:10px 12px; text-align:left; font-weight:700; color:#cbd5e1; border-bottom:2px solid #1A237E; width:46%;">Fonctionnalit&#233;</th>
-                        <th style="padding:10px 6px; text-align:center; font-weight:800; color:#34D6DA; border-bottom:2px solid #1A237E; width:18%;">&#x1F331; Essentiel</th>
-                        <th style="padding:10px 6px; text-align:center; font-weight:800; color:#22C7CB; border-bottom:2px solid #1A237E; background:#0F1348; width:18%;">&#x1F680; Pro</th>
-                        <th style="padding:10px 6px; text-align:center; font-weight:800; color:#c084fc; border-bottom:2px solid #1A237E; width:18%;">&#x1F3E2; Expert</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr style="background:#0a2035;"><td colspan="4" style="padding:8px 12px; font-weight:800; color:#38bdf8; font-size:0.92em; border-bottom:1px solid #1A237E;">&#x1F4C4; Analyse CV &#8212; Extraction &amp; Contr&#244;les</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Analyse CV Essentiel <span style="color:#64748b; font-size:0.9em;">&#8212; extraction structur&#233;e via Claude Opus</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA; background:#0F1348;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Contr&#244;les qualit&#233; CV <span style="color:#64748b; font-size:0.9em;">&#8212; coh&#233;rence des dates, structure, trous</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA; background:#0F1348;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">D&#233;tection IA avanc&#233;e <span style="color:#64748b; font-size:0.9em;">&#8212; 182 marqueurs (ChatGPT, Gemini, Copilot)</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA; background:#0F1348;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Anti-Fraude PDF <span style="color:#64748b; font-size:0.9em;">&#8212; white fonting, micro-police, keyword stuffing ATS</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA; background:#0F1348;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr style="background:#100a25;"><td colspan="4" style="padding:8px 12px; font-weight:800; color:#6C75C8; font-size:0.92em; border-bottom:1px solid #1A237E;">&#x1F52E; Profiler Pr&#233;dictif &#8212; Intelligence Augment&#233;e</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Profiler Pr&#233;dictif IA <span style="color:#64748b; font-size:0.9em;">&#8212; pr&#233;dit le comportement en poste</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA; background:#0F1348;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Concordance CV &#x2194; Profiler <span style="color:#64748b; font-size:0.9em;">&#8212; croisement moteur lexical + IA</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA; background:#0F1348;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Matching M&#233;tier <span style="color:#64748b; font-size:0.9em;">&#8212; score ad&#233;quation candidat &#x2194; poste</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA; background:#0F1348;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr style="background:#1a1200;"><td colspan="4" style="padding:8px 12px; font-weight:800; color:#fbbf24; font-size:0.92em; border-bottom:1px solid #1A237E;">&#x1F9EC; NeuroProfiler &#8212; Batterie Psychom&#233;trique</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Big Five / OCEAN + RIASEC <span style="color:#64748b; font-size:0.9em;">&#8212; personnalit&#233; (5 facteurs) + int&#233;r&#234;ts pro (6 types)</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA; background:#0F1348;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Portrait candidat <span style="color:#64748b; font-size:0.9em;">&#8212; synth&#232;se narrative profil psycho-comportemental</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA; background:#0F1348;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Dark Triad <span style="color:#64748b; font-size:0.9em;">&#8212; traits sombres (narcissisme, machiav&#233;lisme, psychopathie)</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA; background:#0F1348;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">PANAS + DASS-21 <span style="color:#64748b; font-size:0.9em;">&#8212; affects positifs/n&#233;gatifs, stress</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569; background:#0F1348;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Stroop Cognitif <span style="color:#64748b; font-size:0.9em;">&#8212; flexibilit&#233; cognitive, r&#233;sistance interf&#233;rence</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569; background:#0F1348;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">D&#233;tection HPI / TDAH / DYS <span style="color:#64748b; font-size:0.9em;">&#8212; indices atypies neurod&#233;veloppementales</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA; background:#0F1348;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr style="background:#130a22;"><td colspan="4" style="padding:8px 12px; font-weight:800; color:#c084fc; font-size:0.92em; border-bottom:1px solid #1A237E;">&#x1F3E2; Expert &#8212; Modules Strat&#233;giques</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Analyse March&#233; + Veille Techno <span style="color:#64748b; font-size:0.9em;">&#8212; donn&#233;es France Travail, tendances IA</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569; background:#0F1348;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Compatibilit&#233; &#201;quipe + Synth&#232;se RH <span style="color:#64748b; font-size:0.9em;">&#8212; matching inter-candidats, rapport DRH</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569; background:#0F1348;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">White-label complet <span style="color:#64748b; font-size:0.9em;">&#8212; votre identit&#233; visuelle (logo, couleurs)</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569; background:#0F1348;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">API SIRENE / INSEE <span style="color:#64748b; font-size:0.9em;">&#8212; v&#233;rification entreprises (existence, NAF)</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569; background:#0F1348;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr style="background:#0a2035;"><td colspan="4" style="padding:8px 12px; font-weight:800; color:#fb923c; font-size:0.92em; border-bottom:1px solid #1A237E;">&#x1F4CB; Rapports &amp; Export</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">HTML brand&#233; + PDF <span style="color:#64748b; font-size:0.9em;">&#8212; rapport complet avec graphiques</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA; background:#0F1348;">&#x2705;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705;</td></tr>
-                    <tr><td style="padding:6px 12px; border-bottom:1px solid #141B63; color:#e2e8f0;">Portfolio multi-candidats <span style="color:#64748b; font-size:0.9em;">&#8212; comparatif c&#244;te &#224; c&#244;te</span></td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#475569; background:#0F1348;">&#x2717;</td><td style="text-align:center; border-bottom:1px solid #141B63; color:#34D6DA;">&#x2705; (&#x221E;)</td></tr>
-                    <tr style="background:#0a2035;"><td colspan="4" style="padding:8px 12px; font-weight:800; color:#38bdf8; font-size:0.92em; border-bottom:1px solid #1A237E;">&#x2699;&#xFE0F; Co&#251;t API Anthropic (BYOK)</td></tr>
-                    <tr><td style="padding:6px 12px; color:#e2e8f0; font-weight:600;">Co&#251;t API estim&#233; par CV <span style="color:#64748b; font-size:0.9em;">&#8212; selon modules activ&#233;s</span></td><td style="text-align:center; color:#fbbf24; font-weight:700;">$0.35&#x2192;0.80</td><td style="text-align:center; color:#fbbf24; font-weight:700; background:#0F1348;">$0.50&#x2192;0.90</td><td style="text-align:center; color:#fbbf24; font-weight:700;">$0.90&#x2192;1.60</td></tr>
-                    <tr><td style="padding:6px 12px; border-top:1px solid #141B63; color:#94a3b8; font-size:0.85em;">Modules actifs</td><td style="text-align:center; border-top:1px solid #141B63; color:#94a3b8; font-size:0.85em;">6</td><td style="text-align:center; border-top:1px solid #141B63; color:#94a3b8; font-size:0.85em; background:#0F1348;">9</td><td style="text-align:center; border-top:1px solid #141B63; color:#94a3b8; font-size:0.85em;">16</td></tr>
-                </tbody>
-            </table>
-        </div>
-        """, unsafe_allow_html=True)
-    
-    with info_col:
-        st.markdown("""
-        <div style="display:flex; flex-direction:column; gap:10px;">
-            <div style="background:#0b1929; border-radius:12px; padding:18px 20px; border-left:4px solid #38bdf8;">
-                <div style="font-weight:800; color:#38bdf8; font-size:1em; margin-bottom:8px;">📄 Analyse CV — Le socle</div>
-                <div style="color:#cbd5e1; font-size:0.92em; line-height:1.7;">
-                    Extraction intelligente via <strong style="color:#F1F0E9;">Claude Opus</strong> : expériences, compétences, formations, certifications, langues. 
-                    Détecte les CVs générés par IA grâce à <strong style="color:#F1F0E9;">182 marqueurs linguistiques</strong> calibrés sur ChatGPT, Gemini, Copilot et Jasper. 
-                    Contrôle qualité automatique : cohérence chronologique, trous inexpliqués, doublons, structure atypique. 
-                    <span style="color:#94a3b8;">Inclus dans tous les forfaits.</span>
-                </div>
-            </div>
-            <div style="background:#110a20; border-radius:12px; padding:18px 20px; border-left:4px solid #6C75C8;">
-                <div style="font-weight:800; color:#6C75C8; font-size:1em; margin-bottom:8px;">🔮 Profiler Prédictif — L'IA qui anticipe</div>
-                <div style="color:#cbd5e1; font-size:0.92em; line-height:1.7;">
-                    IA prédictive qui analyse le parcours pour projeter le <strong style="color:#F1F0E9;">comportement probable en poste</strong> : style de management, résilience, capacité d'adaptation. 
-                    <strong style="color:#F1F0E9;">Concordance CV ↔ Profiler</strong> : croisement entre l'analyse lexicale (3 000+ marqueurs) et l'analyse sémantique IA. Convergence = haute confiance, divergence = zones à creuser en entretien. 
-                    Matching métier personnalisé avec scoring d'adéquation candidat/poste.
-                    <span style="color:#94a3b8;">Disponible dès le forfait Pro.</span>
-                </div>
-            </div>
-            <div style="background:#15120a; border-radius:12px; padding:18px 20px; border-left:4px solid #fbbf24;">
-                <div style="font-weight:800; color:#fbbf24; font-size:1em; margin-bottom:8px;">🧬 NeuroProfiler — La batterie complète</div>
-                <div style="color:#cbd5e1; font-size:0.92em; line-height:1.7;">
-                    Batterie psychométrique en <strong style="color:#F1F0E9;">38 dimensions</strong> : 
-                    Big Five/OCEAN (personnalité), RIASEC (intérêts Holland), Dark Triad (narcissisme, machiavélisme, psychopathie), PANAS (affects positifs/négatifs), DASS-21 (dépression, anxiété, stress), Stroop cognitif (flexibilité mentale). 
-                    Détection d'indices <strong style="color:#F1F0E9;">HPI, TDAH, troubles DYS</strong> — non diagnostic, indicatif pour adapter l'entretien.
-                    <span style="color:#94a3b8;">Big Five + RIASEC dès Essentiel. Batterie complète dès Pro.</span>
-                </div>
-            </div>
-            <div style="background:#0f0a1e; border-radius:12px; padding:18px 20px; border-left:4px solid #c084fc;">
-                <div style="font-weight:800; color:#c084fc; font-size:1em; margin-bottom:8px;">🏢 Expert — L'intelligence stratégique</div>
-                <div style="color:#cbd5e1; font-size:0.92em; line-height:1.7;">
-                    <strong style="color:#F1F0E9;">Analyse marché</strong> via France Travail API : offres en temps réel, tensions par bassin d'emploi, salaires médians. 
-                    <strong style="color:#F1F0E9;">Veille technologique</strong> : compétences émergentes IA/data, métiers du futur, cartographie des transformations sectorielles. 
-                    <strong style="color:#F1F0E9;">Compatibilité équipe</strong> : matching psychométrique inter-candidats pour constituer des équipes complémentaires. 
-                    API SIRENE/INSEE intégrée pour vérifier automatiquement l'existence et le secteur des entreprises mentionnées.
-                    <span style="color:#94a3b8;">Réservé au forfait Expert.</span>
-                </div>
-            </div>
-            <div style="background:#0a1520; border-radius:12px; padding:18px 20px; border-left:4px solid #fb923c;">
-                <div style="font-weight:800; color:#fb923c; font-size:1em; margin-bottom:8px;">📋 Rapports — Du livrable au décisionnel</div>
-                <div style="color:#cbd5e1; font-size:0.92em; line-height:1.7;">
-                    Rapport HTML brandé avec graphiques interactifs, téléchargeable en PDF. 
-                    <strong style="color:#F1F0E9;">Portfolio multi-candidats</strong> : vue comparative côte à côte pour faciliter la shortlist (10 candidats en Pro, illimité en Expert). 
-                    Executive Summary pour présentation directe à la direction. 
-                    White-label complet en Expert : votre logo, vos couleurs, votre identité sur tous les rapports.
-                </div>
-            </div>
-            <div style="background:#0a1a15; border-radius:12px; padding:18px 20px; border-left:4px solid #34D6DA;">
-                <div style="font-weight:800; color:#34D6DA; font-size:1em; margin-bottom:8px;">🔑 BYOK — Transparence totale sur les coûts</div>
-                <div style="color:#cbd5e1; font-size:0.92em; line-height:1.7;">
-                    Modèle <strong style="color:#F1F0E9;">Bring Your Own Key</strong> : vous créez votre compte Anthropic, générez votre clé API, et la collez dans la sidebar. 
-                    Anthropic vous facture directement la consommation IA. <strong style="color:#F1F0E9;">TDJ Solutions facture uniquement l'accès logiciel</strong> (le forfait mensuel). 
-                    Zéro marge cachée sur l'API. Coût estimé : $0.35 à $1.60 par CV selon le nombre de modules activés et la longueur du CV.
-                </div>
-            </div>
+            <p style="margin-top:10px; opacity:0.7;">4 semaines de codage avec Claude Opus 4.7 — logiciel libre et gratuit (licence MIT)</p>
         </div>
         """, unsafe_allow_html=True)
     
     # --- Footer ---
     st.markdown("""
     <div style="text-align:center; margin:10px auto 30px auto; color:#64748b; font-size:0.95em;">
-        <p>\u00a9 2025-2026 TDJ Solutions \u2014 Tous droits r\u00e9serv\u00e9s \u2014 con\u00e7u par Thierry Djebouri</p>
+        <p>Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7 — logiciel libre et gratuit (licence MIT)</p>
     </div>
     """, unsafe_allow_html=True)
 
+
+# Premier lancement : aucun compte sur cet ordinateur
+if not USERS:
+    page_premier_lancement()
+    st.stop()
 
 # Vérifier l'authentification
 if not check_login():
@@ -32859,7 +32605,7 @@ def v80_reconcile_profiler(cv_text, concordance_data, identite, competences, psy
         
         t0 = _time.time()
         response = client.messages.create(
-            model="claude-sonnet-4-5-20250929",
+            model="claude-sonnet-4-6",
             max_tokens=_max_tokens,
             temperature=0.1,
             messages=[{"role": "user", "content": prompt}]
@@ -39436,7 +39182,7 @@ def generate_profiler_html(results_list, custom_company, company_logo_b64="", ap
     
     <footer>
         <p>🔮 Le Profiler Prédictif - AI Recruiter Pro V80<br>
-        <span style="opacity:0.7;">conçu par Thierry Djebouri - © 2025-2026</span></p>
+        <span style="opacity:0.7;">créé par Thierry Djebouri avec Claude Opus 4.7 — logiciel libre (licence MIT)</span></p>
     </footer>
     
     <script>
@@ -39930,7 +39676,7 @@ JSON (UNIQUEMENT du JSON valide, pas de markdown) :
         client = anthropic.Anthropic(api_key=api_key)
         collected_text = ""
         with client.messages.stream(
-            model="claude-sonnet-4-5-20250929", max_tokens=8000, temperature=0.3,
+            model="claude-sonnet-4-6", max_tokens=8000, temperature=0.3,
             system="Expert RH senior spécialisé en adéquation poste-candidat. Portrait d'adéquation chirurgical. JSON uniquement.",
             messages=[{"role": "user", "content": prompt}]
         ) as stream:
@@ -44302,14 +44048,14 @@ if _logo_b64:
             <img src="data:image/png;base64,{_logo_b64}" style="height:50px; border-radius:8px; background:white; padding:5px;">
             <h1 style="margin:0; font-size:1.8em;">{_company} - AI Recruiter V80</h1>
         </div>
-        <p style="margin:8px 0 0 0; opacity:0.9;">Powered by Claude Opus 4.5 | CV/Fiche/Tests: 25000 caractères max | {_header_max_cv} CV + {_header_max_tests} Tests supportés</p>
+        <p style="margin:8px 0 0 0; opacity:0.9;">Powered by Claude | CV/Fiche/Tests: 25000 caractères max | {_header_max_cv} CV + {_header_max_tests} Tests supportés</p>
         <p style="margin:3px 0 0 0; font-size:0.85em; opacity:0.7;">Conçu par Thierry Djebouri</p>
     </div>'''
 else:
     # Header sans logo
     header_html = f'''<div style="background:linear-gradient(135deg, #1A237E, #009093); padding:20px; border-radius:10px; color:white; margin-bottom:20px;">
         <h1 style="margin:0; font-size:1.8em;">🏢 {_company} - AI Recruiter V80</h1>
-        <p style="margin:8px 0 0 0; opacity:0.9;">Powered by Claude Opus 4.5 | CV/Fiche/Tests: 25000 caractères max | {_header_max_cv} CV + {_header_max_tests} Tests supportés</p>
+        <p style="margin:8px 0 0 0; opacity:0.9;">Powered by Claude | CV/Fiche/Tests: 25000 caractères max | {_header_max_cv} CV + {_header_max_tests} Tests supportés</p>
         <p style="margin:3px 0 0 0; font-size:0.85em; opacity:0.7;">Conçu par Thierry Djebouri</p>
     </div>'''
 st.markdown(header_html, unsafe_allow_html=True)
@@ -44653,7 +44399,7 @@ with st.sidebar:
         st.markdown("""
 <div style="background:linear-gradient(135deg, #141B63, #009093); padding:12px; border-radius:10px; color:white; margin-bottom:12px;">
     <p style="margin:0; font-size:0.88em;"><strong>🔑 Modèle BYOK</strong> (Bring Your Own Key)</p>
-    <p style="margin:6px 0 0 0; font-size:0.82em; opacity:0.9;">Vous utilisez <strong>votre propre clé API Anthropic</strong>. La consommation de tokens est facturée <strong>directement par Anthropic sur votre compte</strong>. TDJ Solutions ne paie pas et ne voit pas votre consommation.</p>
+    <p style="margin:6px 0 0 0; font-size:0.82em; opacity:0.9;">Vous utilisez <strong>votre propre clé API Anthropic</strong>. La consommation de tokens est facturée <strong>directement par Anthropic sur votre compte</strong>. L'auteur ne paie pas et ne voit pas votre consommation.</p>
 </div>
 """, unsafe_allow_html=True)
         
@@ -44685,7 +44431,7 @@ with st.sidebar:
 **3. Vous la collez ici** → C'est tout.
 
 **⚠️ C'est VOUS qui payez votre consommation API directement à Anthropic.**
-TDJ Solutions n'a aucun accès à votre facture et ne paie rien.
+L'auteur n'a aucun accès à votre facture et ne paie rien.
 
 ---
 
@@ -44725,9 +44471,7 @@ TDJ Solutions n'a aucun accès à votre facture et ne paie rien.
     # V80: 3 modèles FIXES testés systématiquement — vue panoramique de la plateforme
     _HEALTH_MODELS = {
         'claude-haiku-4-5-20251001':   ('⚡ Haiku 4.5',   '#00B4B8'),  # rapide, léger
-        'claude-sonnet-4-5-20250929':  ('🎯 Sonnet 4.5',  '#2E37A4'),  # stable, référence
         'claude-sonnet-4-6':           ('🚀 Sonnet 4.6',  '#4650B8'),  # dernier Sonnet
-        'claude-opus-4-5-20251101':    ('👑 Opus 4.5',    '#f59e0b'),  # premium
         'claude-opus-4-6':             ('💎 Opus 4.6',    '#ec4899'),  # flagship précédent
         'claude-opus-4-7':             ('🧠 Opus 4.7',    '#a855f7'),  # flagship, le plus avancé
     }
@@ -44886,36 +44630,20 @@ TDJ Solutions n'a aucun accès à votre facture et ne paie rien.
             _ts = _time_health.strftime("%H:%M:%S")
             st.markdown(f"""<div style="background:#0f172a; border:1px solid {_border_c}55; border-radius:8px; 
                 padding:12px; margin:8px 0;">
-                <div style="font-size:0.88em; color:#64748b; margin-bottom:8px;">🩺 Test à {_ts} — coût ≈ $0.005 (6 modèles)</div>
+                <div style="font-size:0.88em; color:#64748b; margin-bottom:8px;">🩺 Test à {_ts} — coût ≈ $0.005 ({len(_HEALTH_MODELS)} modèles)</div>
                 {_health_html}
             </div>""", unsafe_allow_html=True)
             
             if _all_ok:
-                st.success("✅ Les 6 modèles sont disponibles — feu vert total")
+                st.success("✅ Tous les modèles sont disponibles — feu vert total")
             elif _active_ok:
                 st.warning("🟡 Votre modèle actif est OK, mais un autre modèle est indisponible")
             else:
                 st.error("🔴 Votre modèle actif est indisponible — risque d'échec pendant l'analyse")
                 # Suggestions de fallback intelligentes
-                _s46_ok = _health_results.get('claude-sonnet-4-6', ('❌','',''))[0] in ('🟢','🟡')
-                _s45_ok = _health_results.get('claude-sonnet-4-5-20250929', ('❌','',''))[0] in ('🟢','🟡')
-                _h45_ok = _health_results.get('claude-haiku-4-5-20251001', ('❌','',''))[0] in ('🟢','🟡')
-                _o45_ok = _health_results.get('claude-opus-4-5-20251101', ('❌','',''))[0] in ('🟢','🟡')
-                _o46_ok = _health_results.get('claude-opus-4-6', ('❌','',''))[0] in ('🟢','🟡')
-                _o47_ok = _health_results.get('claude-opus-4-7', ('❌','',''))[0] in ('🟢','🟡')
-                
-                if not _o47_ok and _o46_ok:
-                    st.info("💡 Opus 4.7 surchargé → Opus 4.6 est dispo comme alternative flagship.")
-                elif not _o46_ok and _o45_ok:
-                    st.info("💡 Opus 4.6 surchargé → Opus 4.5 est dispo comme alternative premium.")
-                elif not _o45_ok and _o46_ok:
-                    st.info("💡 Opus 4.5 surchargé → Opus 4.6 est dispo et opérationnel.")
-                elif not _o45_ok and not _o46_ok and _s46_ok:
-                    st.info("💡 Opus 4.5 et 4.6 surchargés → Sonnet 4.6 est dispo comme relais.")
-                elif not _s46_ok and _s45_ok:
-                    st.info("💡 Sonnet 4.6 surchargé → Sonnet 4.5 est dispo et stable.")
-                elif not _s46_ok and not _s45_ok and _h45_ok:
-                    st.info("💡 Sonnet 4.5 et 4.6 surchargés → seul Haiku 4.5 répond (mode dégradé).")
+                _ok = [_HEALTH_MODELS[_m][0] for _m, _r in _health_results.items() if _r[0] in ('🟢', '🟡')]
+                if _ok:
+                    st.info("💡 Modèles disponibles en ce moment : " + ", ".join(_ok))
     else:
         st.caption("🩺 Test disponibilité API : entrez votre clé d'abord")
     
@@ -46670,7 +46398,7 @@ Dark Triad Risk: {n_probas.get('DARK_TRIAD_RISK', 'N/A')}%
             perso_list_short += f" (+{len(perso_data)-2} autres)"
     
         # Affichage avec composants Streamlit natifs
-        st.info("**✅ Éléments transmis à l'API Claude Opus 4.5 pour analyse :**")
+        st.info("**✅ Éléments transmis à l'API Claude pour analyse :**")
     
         col1, col2 = st.columns(2)
         with col1:

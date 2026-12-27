@@ -12,3 +12,5 @@ venv/
 *.docx
 *.csv
 *.xlsx
+# Comptes locaux : ne jamais publier
+comptes_locaux.json*
