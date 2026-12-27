@@ -1768,5 +1768,16 @@
         h.addEventListener('click', () => h.parentElement.classList.toggle('open'));
     });
 </script>
+<p style="text-align:center; font-size:0.8rem; color:var(--txt2); padding:0 20px 20px;">En ligne, cette notice utilise GoatCounter pour compter les visites.</p>
+<script>
+  // Compteur de visites, actif seulement sur le site en ligne
+  if (location.hostname === 'titi211179.github.io') {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = 'https://titi2111.goatcounter.com/count';
+    document.body.appendChild(s);
+  }
+</script>
 </body>
 </html>

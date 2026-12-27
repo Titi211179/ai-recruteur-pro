@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Recruteur Pro : analyse de CV, gratuite et open source</title>
+<meta name="description" content="Programme gratuit et open source d'aide au recrutement, créé par Thierry Djebouri. Analyse de CV, comparaison avec une fiche de poste et préparation d'entretien.">
+<meta property="og:title" content="AI Recruteur Pro : analyse de CV, gratuite et open source">
+<meta property="og:description" content="Programme gratuit et open source d'aide au recrutement, créé par Thierry Djebouri. Analyse de CV, comparaison avec une fiche de poste et préparation d'entretien.">
+<style>
+  :root { --fond:#f6f8fa; --carte:#fff; --texte:#17212b; --doux:#52606d; --trait:#d5dde5; --accent:#4f46e5; --sur:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --fond:#0c1117; --carte:#141b23; --texte:#e9eff5; --doux:#a3b1bf; --trait:#2a3542; --accent:#a5b4fc; --sur:#08131a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--texte); font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:46rem; margin:0 auto; padding:clamp(2rem,7vw,5rem) 1.25rem 3rem; }
+  h1 { font-size:clamp(2.1rem,7vw,3.3rem); line-height:1.08; letter-spacing:-.02em; margin:0 0 1rem; text-wrap:balance; }
+  h2 { font-size:1.3rem; margin:3rem 0 .75rem; }
+  p { margin:0 0 1rem; }
+  .intro { font-size:1.2rem; color:var(--doux); max-width:38rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:.75rem; margin:2rem 0 1rem; }
+  .actions a { padding:.75rem 1.25rem; border:1px solid var(--accent); border-radius:8px; color:var(--accent); font-weight:600; text-decoration:none; }
+  .actions a.fort { background:var(--accent); color:var(--sur); }
+  .actions a:hover { text-decoration:underline; }
+  a { color:var(--accent); }
+  a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  li { margin-bottom:.5rem; } ul,ol { padding-left:1.3rem; margin:0; }
+  code { font-size:.95em; }
+  footer { margin-top:3.5rem; padding-top:1.25rem; border-top:1px solid var(--trait); color:var(--doux); font-size:.95rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>AI Recruteur Pro</h1>
+<p class="intro">Un programme gratuit et open source d'aide au recrutement. Il vérifie les CV, les compare à une fiche de poste, prépare l'entretien et projette des scénarios d'avenir pour le candidat et l'entreprise.</p>
+<div class="actions">
+<a class="fort" href="https://github.com/Titi211179/ai-recruteur-pro/archive/refs/heads/main.zip" data-goatcounter-click="telechargement-ai-recruteur" data-goatcounter-title="Télécharger le programme">Télécharger le programme</a>
+<a href="Notice_AI_Recruteur_Pro_V80.html" data-goatcounter-click="notice-ai-recruteur" data-goatcounter-title="Lire la notice">Lire la notice</a>
+<a href="https://github.com/Titi211179/ai-recruteur-pro" data-goatcounter-click="github-ai-recruteur" data-goatcounter-title="Voir le code sur GitHub">Voir le code sur GitHub</a>
+</div>
+<h2>Ce qu'il fait</h2>
+<ul>
+<li>Il analyse les CV PDF et Word et les compare à votre fiche de poste.</li>
+<li>Il repère les incohérences, le texte caché et les compétences sans preuve.</li>
+<li>Il propose des questions d'entretien adaptées au candidat.</li>
+<li>Il croise un algorithme local et l'IA Claude, puis signale leurs désaccords.</li>
+</ul>
+<h2>Installation</h2>
+<p>Il faut <a href="https://www.python.org/downloads/">Python 3.11 ou plus récent</a> et une <a href="https://platform.claude.com">clé API Claude</a>, facturée à l'usage par Anthropic.</p>
+<ol>
+<li>Téléchargez le programme et décompressez le dossier.</li>
+<li>Sur Windows, double-cliquez sur <code>lancer.bat</code>. Sur macOS ou Linux, tapez <code>sh lancer.sh</code>.</li>
+<li>Choisissez votre identifiant et votre mot de passe.</li>
+<li>Collez votre clé API dans la barre de gauche, puis chargez vos CV.</li>
+</ol>
+<h2>Vos données</h2>
+<p>Le programme fonctionne sur votre ordinateur et ne contient pas de compteur. L'auteur ne reçoit aucun CV. Les CV analysés par l'IA sont envoyés à Anthropic avec votre propre clé : informez les candidats.</p>
+<p>Les résultats sont des indications. La décision doit rester humaine.</p>
+<footer>
+<p>Créé par Thierry Djebouri, sous licence MIT. Voir aussi <a href="https://titi211179.github.io/verdictif-pro/">Verdictif Pro</a>, le test de personnalité gratuit.</p>
+<p>Ce site utilise GoatCounter pour compter les visites et les clics sur les boutons.</p>
+</footer>
+</main>
+<script>
+  // Compteur de visites, actif seulement sur le site en ligne
+  if (location.hostname === 'titi211179.github.io') {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = 'https://titi2111.goatcounter.com/count';
+    document.body.appendChild(s);
+  }
+</script>
+</body>
+</html>

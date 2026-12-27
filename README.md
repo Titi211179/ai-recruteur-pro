@@ -13,7 +13,9 @@ Application Streamlit d'aide au recrutement : analyse de CV, comparaison avec un
 - Offres et données du marché : France Travail et Adzuna
 - Gestion des comptes et des forfaits
 
-Mode d'emploi : [Notice_AI_Recruteur_Pro_V80.html](Notice_AI_Recruteur_Pro_V80.html), à télécharger puis à ouvrir dans un navigateur.
+**[Page du programme et téléchargement](https://titi211179.github.io/ai-recruteur-pro/)** · **[Lire la notice en ligne](https://titi211179.github.io/ai-recruteur-pro/Notice_AI_Recruteur_Pro_V80.html)**
+
+Ces deux pages web utilisent GoatCounter pour compter les visites. Le programme, lui, ne contient pas de compteur.
 
 ## Ce que ce programme a de révolutionnaire
 
