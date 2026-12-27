@@ -24,7 +24,12 @@
   a { color:var(--accent); }
   a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
   li { margin-bottom:.5rem; } ul,ol { padding-left:1.3rem; margin:0; }
-  code { font-size:.95em; }
+  code { font-size:.95em; overflow-wrap:anywhere; }
+  h3 { font-size:1.05rem; margin:1.75rem 0 .5rem; }
+  .tableau { overflow-x:auto; margin:0 0 1rem; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; }
+  th, td { padding:.5rem .75rem .5rem 0; border-bottom:1px solid var(--trait); text-align:left; vertical-align:top; }
+  td code { overflow-wrap:normal; white-space:nowrap; }
   footer { margin-top:3.5rem; padding-top:1.25rem; border-top:1px solid var(--trait); color:var(--doux); font-size:.95rem; }
 </style>
 </head>
@@ -45,11 +50,46 @@
 <li>Il propose des questions d'entretien adaptées au candidat.</li>
 <li>Il croise un algorithme local et l'IA Claude, puis signale leurs désaccords.</li>
 </ul>
+<h2>Ce qu'il faut installer</h2>
+<h3>À installer vous-même</h3>
+<ul>
+<li><a href="https://www.python.org/downloads/">Python 3.11 ou plus récent</a>. Sur Windows, cochez « Add Python to PATH » pendant l'installation.</li>
+<li>Un navigateur récent : Chrome, Edge ou Firefox, par exemple.</li>
+<li>Une connexion Internet, pour l'installation et pour les analyses par l'IA.</li>
+<li>Une <a href="https://platform.claude.com">clé API Claude</a>, facturée à l'usage par Anthropic. Sans clé, seul l'algorithme local fonctionne.</li>
+</ul>
+<h3>Facultatif, pour lire les CV scannés</h3>
+<ul>
+<li><a href="https://tesseract-ocr.github.io/tessdoc/Installation.html">Tesseract</a>, avec la langue française : il lit le texte dans les images.</li>
+<li><a href="https://poppler.freedesktop.org/">Poppler</a> : il sert de solution de secours pour convertir les PDF en images.</li>
+</ul>
+<h3>Installé automatiquement</h3>
+<p>Au premier lancement, <code>lancer.bat</code> ou <code>lancer.sh</code> installe ces 14 bibliothèques Python dans le dossier du programme. Vous n'avez rien à faire.</p>
+<div class="tableau"><table>
+<thead><tr><th>Bibliothèque</th><th>Version</th><th>Utilité</th></tr></thead>
+<tbody>
+<tr><td><code>streamlit</code></td><td>1.60.0</td><td>Interface du programme</td></tr>
+<tr><td><code>anthropic</code></td><td>0.120.0</td><td>Connexion à l'IA Claude</td></tr>
+<tr><td><code>pandas</code></td><td>2.3.3</td><td>Tableaux de données</td></tr>
+<tr><td><code>numpy</code></td><td>2.3.5</td><td>Calculs</td></tr>
+<tr><td><code>scikit-learn</code></td><td>1.8.0</td><td>Comparaison de textes</td></tr>
+<tr><td><code>requests</code></td><td>2.33</td><td>Connexion aux services en ligne (France Travail, Adzuna)</td></tr>
+<tr><td><code>bcrypt</code></td><td>5.0</td><td>Protection des mots de passe</td></tr>
+<tr><td><code>pypdf</code></td><td>6.6.0</td><td>Lecture des CV PDF</td></tr>
+<tr><td><code>pdfplumber</code></td><td>0.11.9</td><td>Lecture des CV PDF</td></tr>
+<tr><td><code>PyMuPDF</code></td><td>1.26.7</td><td>Lecture des CV PDF et conversion en images</td></tr>
+<tr><td><code>python-docx</code></td><td>1.2.0</td><td>Lecture des CV Word</td></tr>
+<tr><td><code>Pillow</code></td><td>11.3</td><td>Traitement des images</td></tr>
+<tr><td><code>pytesseract</code></td><td>0.3.13</td><td>Lien avec Tesseract, pour les CV scannés</td></tr>
+<tr><td><code>pdf2image</code></td><td>1.17.0</td><td>Lien avec Poppler, pour les CV scannés</td></tr>
+</tbody>
+</table></div>
+<p>Pour les installer à la main : <code>python -m pip install -r requirements.txt</code></p>
 <h2>Installation</h2>
-<p>Il faut <a href="https://www.python.org/downloads/">Python 3.11 ou plus récent</a> et une <a href="https://platform.claude.com">clé API Claude</a>, facturée à l'usage par Anthropic.</p>
 <ol>
+<li>Installez Python.</li>
 <li>Téléchargez le programme et décompressez le dossier.</li>
-<li>Sur Windows, double-cliquez sur <code>lancer.bat</code>. Sur macOS ou Linux, tapez <code>sh lancer.sh</code>.</li>
+<li>Sur Windows, double-cliquez sur <code>lancer.bat</code>. Sur macOS ou Linux, tapez <code>sh lancer.sh</code>. Le premier lancement prend quelques minutes.</li>
 <li>Choisissez votre identifiant et votre mot de passe.</li>
 <li>Collez votre clé API dans la barre de gauche, puis chargez vos CV.</li>
 </ol>
