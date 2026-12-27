@@ -18154,7 +18154,7 @@ PLAN_FEATURES = {
         # --- Params techniques API ---
         "max_tokens_standard": 32000,
         "max_tokens_profiler": 16000,  # V80-SPLIT: 16K par appel (2 appels × 16K = 32K budget total)
-        "model_standard": "claude-opus-4-7",
+        "model_standard": "claude-opus-5-6",
         "model_profiler": "claude-sonnet-4-6",
     },
     "expert": {
@@ -18210,7 +18210,7 @@ PLAN_FEATURES = {
         # --- Params techniques API ---
         "max_tokens_standard": 32000,
         "max_tokens_profiler": 16000,
-        "model_standard": "claude-opus-4-7",
+        "model_standard": "claude-opus-5-6",
         "model_profiler": "claude-sonnet-4-6",
     },
 }

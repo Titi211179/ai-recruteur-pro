@@ -639,8 +639,8 @@
         <h3>💰 Coût API par CV (BYOK)</h3>
         <div class="cg">
             <div class="cd"><div class="cd-i">🌱</div><h4>Essentiel : $0.35→0.80 / CV</h4><p>6 modules actifs. Modèle Sonnet 4.6. 10 CV Standard/mois.</p></div>
-            <div class="cd"><div class="cd-i">🚀</div><h4>Pro : $0.50→0.90 / CV</h4><p>9 modules actifs. Opus 4.7 + Sonnet 4.6. 50 CV Standard + 15 Profiler/mois.</p></div>
-            <div class="cd"><div class="cd-i">🏢</div><h4>Expert : $0.90→1.60 / CV</h4><p>16 modules actifs. Opus 4.7 + Sonnet 4.6. 150 CV Standard + 150 Profiler/mois.</p></div>
+            <div class="cd"><div class="cd-i">🚀</div><h4>Pro : $0.50→0.90 / CV</h4><p>9 modules actifs. Opus 5.6 + Sonnet 4.6. 50 CV Standard + 15 Profiler/mois.</p></div>
+            <div class="cd"><div class="cd-i">🏢</div><h4>Expert : $0.90→1.60 / CV</h4><p>16 modules actifs. Opus 5.6 + Sonnet 4.6. 150 CV Standard + 150 Profiler/mois.</p></div>
         </div>
 
         <h3>📋 Les 3 Forfaits</h3>
@@ -648,8 +648,8 @@
             <thead><tr><th>Forfait</th><th>Prix</th><th>Modèle IA</th><th>CV/mois</th><th>Features clés</th></tr></thead>
             <tbody>
                 <tr><td><strong>🌱 Essentiel</strong></td><td>Gratuit</td><td>Sonnet 4.6</td><td>10 Standard</td><td>Analyse CV, contrôles qualité, détection IA (182 marqueurs), Big Five/RIASEC, Portrait candidat, PDF brandé</td></tr>
-                <tr><td><strong>🚀 Pro</strong></td><td>Gratuit</td><td>Opus 4.7 + Sonnet 4.6</td><td>50 Standard + 15 Profiler</td><td>+ Anti-Fraude PDF, Profiler Prédictif IA, Concordance, Dark Triad, HPI/TDAH/DYS, Rapport individuel</td></tr>
-                <tr><td><strong>🏢 Expert</strong></td><td>Gratuit</td><td>Opus 4.7 + Sonnet 4.6</td><td>150 Standard + 150 Profiler</td><td>+ Portrait LLM, PANAS/DASS/Stroop, §5/§6/§7, Marché, Compatibilité, Portfolio ∞, Executive Summary, White-label, API SIRENE</td></tr>
+                <tr><td><strong>🚀 Pro</strong></td><td>Gratuit</td><td>Opus 5.6 + Sonnet 4.6</td><td>50 Standard + 15 Profiler</td><td>+ Anti-Fraude PDF, Profiler Prédictif IA, Concordance, Dark Triad, HPI/TDAH/DYS, Rapport individuel</td></tr>
+                <tr><td><strong>🏢 Expert</strong></td><td>Gratuit</td><td>Opus 5.6 + Sonnet 4.6</td><td>150 Standard + 150 Profiler</td><td>+ Portrait LLM, PANAS/DASS/Stroop, §5/§6/§7, Marché, Compatibilité, Portfolio ∞, Executive Summary, White-label, API SIRENE</td></tr>
             </tbody>
         </table>
         
@@ -669,7 +669,7 @@
                 <tr><td>⚡ Haiku 4.5</td><td>🟢 OK — 1.2s</td><td>Disponible, temps normal</td></tr>
                 <tr><td>🎯 Haiku 4.5</td><td>🟡 Lent — 5.3s</td><td>Charge modérée, passera mais plus lent</td></tr>
                 <tr><td>🚀 Sonnet 4.6</td><td>🟠 Très lent — 12s</td><td>Charge élevée, risque de timeout</td></tr>
-                <tr><td>👑 Opus 4.7</td><td>🔴 SURCHARGÉ (529)</td><td>Overload Anthropic — ne pas lancer</td></tr>
+                <tr><td>👑 Opus 5.6</td><td>🔴 SURCHARGÉ (529)</td><td>Overload Anthropic — ne pas lancer</td></tr>
                 <tr><td>💎 Opus 4.6</td><td>🔑 Clé invalide</td><td>Problème d'authentification</td></tr>
             </tbody>
         </table>
@@ -678,7 +678,7 @@
             <span class="tip-i">💡</span>
             <div class="tip-c">
                 <h4>Suggestions de fallback intelligentes</h4>
-                <p>Si Opus 4.7 est surchargé mais Sonnet 4.6 répond, le système vous propose automatiquement de basculer. Coût du test : ~$0.004 (quasi gratuit). Le badge <strong>ACTIF</strong> indique quel modèle est utilisé par votre forfait.</p>
+                <p>Si Opus 5.6 est surchargé mais Sonnet 4.6 répond, le système vous propose automatiquement de basculer. Coût du test : ~$0.004 (quasi gratuit). Le badge <strong>ACTIF</strong> indique quel modèle est utilisé par votre forfait.</p>
             </div>
         </div>
 
@@ -1707,7 +1707,7 @@
         <div class="acc"><div class="acc-h">V80 — Comment fonctionne le test de charge ?</div><div class="acc-b"><p>Bouton 🩺 dans la sidebar. Envoie "Réponds OK" (5 tokens) à 6 modèles : Haiku 4.5, Sonnet 4.6, Opus 4.6, Opus 4.7, Opus 5.6, Fable 5.2. Affiche latence + état (🟢/🟡/🟠/🔴). Coût ~$0.004. Propose des fallbacks si un modèle est surchargé.</p></div></div>
         <div class="acc"><div class="acc-h">V80 — Score Authenticité CV, ça remplace le PIPO Detector ?</div><div class="acc-b"><p>Non, c'est complémentaire. PIPO détecte le langage flou et les incohérences (5 couches, 182+ marqueurs). Le Score Authenticité détecte le <strong>sur-tailoring IA</strong> : CV copié-collé depuis la JD, buzzwords ChatGPT, ghost skills, fraude PDF. Les deux scores sont indépendants.</p></div></div>
         <div class="acc"><div class="acc-h">V80 — Anti-fraude PDF détecte quoi exactement ?</div><div class="acc-b"><p>Texte blanc/invisible (rgb 255,255,255), micro-polices 1-2pt, mots-clés ATS cachés hors zone visible. Ce sont des techniques utilisées pour tromper les ATS automatiques. Le score fraude est intégré dans le Score Authenticité global.</p></div></div>
-        <div class="acc"><div class="acc-h">V80 — Différence entre les 3 forfaits ?</div><div class="acc-b"><p>Essentiel (gratuit) = analyse CV Standard via Sonnet 4.6, Big Five/RIASEC, contrôles qualité, portrait candidat. Pro (gratuit) = + anti-fraude PDF, authenticité, Profiler Prédictif IA, concordance, Dark Triad, HPI/TDAH/DYS, rapport individuel, Opus 4.7. Expert (gratuit) = tout illimité + Portrait LLM, PANAS/DASS/Stroop, §5/§6/§7, marché, compatibilité, portfolio ∞, executive summary, white-label, SIRENE, support dédié 24/7.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Différence entre les 3 forfaits ?</div><div class="acc-b"><p>Essentiel (gratuit) = analyse CV Standard via Sonnet 4.6, Big Five/RIASEC, contrôles qualité, portrait candidat. Pro (gratuit) = + anti-fraude PDF, authenticité, Profiler Prédictif IA, concordance, Dark Triad, HPI/TDAH/DYS, rapport individuel, Opus 5.6. Expert (gratuit) = tout illimité + Portrait LLM, PANAS/DASS/Stroop, §5/§6/§7, marché, compatibilité, portfolio ∞, executive summary, white-label, SIRENE, support dédié 24/7.</p></div></div>
         <div class="acc"><div class="acc-h">V80 — 5 tentatives de retry, c'est pas trop ?</div><div class="acc-b"><p>Non. Les surcharges Anthropic (erreur 529) sont fréquentes aux heures de pointe. 5 tentatives avec backoff exponentiel (10s→20s→40s→70s→80s = 220s max) permettent de passer la plupart des pics sans échec. Le test de charge en sidebar vous prévient avant de lancer.</p></div></div>
         <div class="acc"><div class="acc-h">V80 — Authentification multi-tenant ?</div><div class="acc-b"><p>Page de connexion avec sélection de profil et mot de passe hashé bcrypt. Chaque utilisateur a un plan (Essentiel/Pro/Expert), un tenant_id unique et un rôle (user/admin). Le panel admin permet de créer, modifier et supprimer des comptes. Limites par plan : 20 comptes Essentiel, 40 Pro, 50 Expert.</p></div></div>
         <div class="acc"><div class="acc-h">V80 — Réconciliation concordance, ça change quoi ?</div><div class="acc-b"><p>Quand le score concordance CV ↔ Profiler est &lt; 80%, un appel LLM chirurgical (~3-5s, ~$0.01) détecte et corrige les divergences. Le Profiler est patchté automatiquement (hard skills, langues, certifications manquantes). Le score passe typiquement de ~48% à &gt;90%. Kill switch configurable.</p></div></div>
