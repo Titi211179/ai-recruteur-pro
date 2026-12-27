@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Recruteur Pro V80-Full — Notice Interactive (build fév. 2026)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0f1a;
+            --bg2: #111827;
+            --bg3: #1a1f35;
+            --bg4: #242b45;
+            --blue: #00d4ff;
+            --purple: #a855f7;
+            --pink: #ec4899;
+            --green: #10b981;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --cyan: #06b6d4;
+            --indigo: #6366f1;
+            --txt: #f1f5f9;
+            --txt2: #94a3b8;
+            --txt3: #64748b;
+            --radius: 12px;
+            --radius-lg: 18px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--txt); line-height: 1.7; font-size: 16px; }
+
+        /* ── HEADER ── */
+        .header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            padding: 50px 20px 30px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0,212,255,.15);
+            position: relative;
+        }
+        .header::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(168,85,247,.12) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 50%, rgba(0,212,255,.12) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .header-inner { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+        .header .logo { font-size: 3rem; margin-bottom: 10px; filter: drop-shadow(0 0 25px rgba(0,212,255,.5)); }
+        .header h1 {
+            font-size: 2.5rem; font-weight: 800;
+            background: linear-gradient(135deg, #00d4ff, #a855f7, #ec4899);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .header .ver {
+            display: inline-block; margin-top: 8px;
+            background: linear-gradient(135deg, #00d4ff, #a855f7);
+            padding: 5px 18px; border-radius: 20px; font-size: .85rem; font-weight: 700; color: var(--bg);
+        }
+        .header .sub { font-size: 1rem; color: var(--txt2); margin-top: 12px; }
+
+        /* ── TAB BAR ── */
+        .tab-bar {
+            background: rgba(10,14,26,.97);
+            backdrop-filter: blur(20px);
+            position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid rgba(0,212,255,.1);
+            overflow-x: visible;
+        }
+        .tab-bar::-webkit-scrollbar { display: none; }
+        .tab-bar-inner {
+            display: flex; flex-wrap: wrap; gap: 2px; max-width: 1400px; margin: 0 auto; padding: 4px 10px;
+            justify-content: center;
+        }
+        .tab-btn {
+            padding: 10px 14px; border: none; background: transparent; color: var(--txt3);
+            font-family: 'Outfit', sans-serif; font-size: .82rem; font-weight: 500;
+            cursor: pointer; white-space: nowrap; position: relative;
+            transition: color .25s, background .25s;
+            border-bottom: 3px solid transparent;
+        }
+        .tab-btn:hover { color: var(--blue); background: rgba(0,212,255,.04); }
+        .tab-btn.active {
+            color: var(--blue); border-bottom-color: var(--blue);
+            background: rgba(0,212,255,.06);
+        }
+
+        /* ── CONTENT AREA ── */
+        .content { max-width: 1100px; margin: 0 auto; padding: 40px 20px 60px; }
+        .tab-pane { display: none; animation: fadeUp .35s ease; }
+        .tab-pane.active { display: block; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── SECTION CARD ── */
+        .sec {
+            background: linear-gradient(135deg, #1a1f35 0%, #0f172a 100%);
+            border-radius: var(--radius-lg); padding: 40px; margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,.05);
+            box-shadow: 0 4px 20px rgba(0,0,0,.4);
+            position: relative;
+        }
+        .sec::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(135deg, var(--blue), var(--purple), var(--pink)); opacity: .5;
+        }
+        .sec-head {
+            display: flex; align-items: center; gap: 16px;
+            margin-bottom: 30px; padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,.06);
+        }
+        .sec-ico {
+            width: 56px; height: 56px; border-radius: var(--radius);
+            display: flex; align-items: center; justify-content: center; font-size: 1.8rem; flex-shrink: 0;
+        }
+        .sec-ico.bl { background: rgba(0,212,255,.12); border: 1px solid rgba(0,212,255,.25); }
+        .sec-ico.pu { background: rgba(168,85,247,.12); border: 1px solid rgba(168,85,247,.25); }
+        .sec-ico.gr { background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.25); }
+        .sec-ico.or { background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.25); }
+        .sec-ico.re { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.25); }
+        .sec-ico.cy { background: rgba(6,182,212,.12); border: 1px solid rgba(6,182,212,.25); }
+        .sec-ico.pk { background: rgba(236,72,153,.12); border: 1px solid rgba(236,72,153,.25); }
+        .sec-ico.in { background: rgba(99,102,241,.12); border: 1px solid rgba(99,102,241,.25); }
+        .sec h2 { font-size: 1.6rem; font-weight: 700; }
+        .sec h3 {
+            font-size: 1.2rem; font-weight: 600; color: var(--blue); margin: 30px 0 15px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .sec h3::before { content: ''; width: 4px; height: 24px; background: linear-gradient(135deg, var(--blue), var(--purple)); border-radius: 2px; }
+        .sec p { color: var(--txt2); margin-bottom: 15px; font-size: 1rem; }
+
+        /* ── CARDS GRID ── */
+        .cg { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 20px 0; }
+        .cd {
+            background: var(--bg3); border-radius: var(--radius); padding: 24px;
+            border: 1px solid rgba(255,255,255,.05); transition: all .25s;
+        }
+        .cd:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,212,255,.15); border-color: rgba(0,212,255,.25); }
+        .cd-i { font-size: 2.2rem; margin-bottom: 14px; }
+        .cd h4 { font-size: 1.05rem; font-weight: 600; margin-bottom: 10px; }
+        .cd p { font-size: .92rem; color: var(--txt2); margin: 0; }
+
+        /* ── STEPS ── */
+        .steps { display: flex; flex-direction: column; gap: 16px; margin: 20px 0; }
+        .step {
+            display: flex; gap: 18px; padding: 22px; background: var(--bg3);
+            border-radius: var(--radius); border-left: 4px solid var(--blue); transition: all .25s;
+        }
+        .step:hover { background: var(--bg4); }
+        .step.imp { border-left-color: var(--green); background: linear-gradient(135deg, rgba(16,185,129,.04), var(--bg3)); }
+        .step.warn { border-left-color: var(--orange); background: linear-gradient(135deg, rgba(245,158,11,.04), var(--bg3)); }
+        .step-n {
+            width: 42px; height: 42px; background: linear-gradient(135deg, var(--blue), var(--purple));
+            color: var(--bg); border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 1.1rem; flex-shrink: 0;
+        }
+        .step-c h4 { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; }
+        .step-c p { color: var(--txt2); margin: 0; font-size: .95rem; }
+        .step-d { background: rgba(0,212,255,.04); border-left: 3px solid var(--blue); padding: 10px 14px; margin-top: 10px; font-size: .9rem; color: var(--txt2); border-radius: 0 8px 8px 0; }
+        .step-w { background: rgba(245,158,11,.08); border: 1px dashed var(--orange); padding: 8px 14px; border-radius: 8px; margin-top: 10px; font-size: .88rem; color: var(--orange); }
+        .step-t { background: rgba(16,185,129,.08); border: 1px dashed var(--green); padding: 8px 14px; border-radius: 8px; margin-top: 10px; font-size: .88rem; color: var(--green); }
+
+        /* ── TABLE ── */
+        .tbl { width: 100%; border-collapse: separate; border-spacing: 0; margin: 20px 0; font-size: .92rem; border-radius: var(--radius); overflow: hidden; }
+        .tbl th { background: linear-gradient(135deg, var(--blue), var(--purple)); color: var(--bg); padding: 14px 18px; text-align: left; font-weight: 700; }
+        .tbl td { padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,.04); background: var(--bg3); color: var(--txt2); }
+        .tbl tr:hover td { background: var(--bg4); }
+        .tbl tr:last-child td { border-bottom: none; }
+
+        /* ── BADGES ── */
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: .82rem; font-weight: 600; }
+        .b-cr { background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.25); }
+        .b-su { background: rgba(249,115,22,.15); color: #fb923c; border: 1px solid rgba(249,115,22,.25); }
+        .b-wa { background: rgba(245,158,11,.15); color: #fbbf24; border: 1px solid rgba(245,158,11,.25); }
+        .b-in { background: rgba(0,212,255,.15); color: #00d4ff; border: 1px solid rgba(0,212,255,.25); }
+        .b-ok { background: rgba(16,185,129,.15); color: #34d399; border: 1px solid rgba(16,185,129,.25); }
+        .b-pu { background: rgba(168,85,247,.15); color: #c084fc; border: 1px solid rgba(168,85,247,.25); }
+
+        /* ── TIP BOX ── */
+        .tip {
+            display: flex; gap: 16px; padding: 20px; border-radius: var(--radius); margin: 20px 0;
+        }
+        .tip.info { background: rgba(0,212,255,.04); border: 1px solid rgba(0,212,255,.18); }
+        .tip.ok { background: rgba(16,185,129,.04); border: 1px solid rgba(16,185,129,.18); }
+        .tip.wa { background: rgba(245,158,11,.04); border: 1px solid rgba(245,158,11,.18); }
+        .tip.da { background: rgba(239,68,68,.04); border: 1px solid rgba(239,68,68,.18); }
+        .tip-i { font-size: 1.6rem; flex-shrink: 0; }
+        .tip-c h4 { font-weight: 600; margin-bottom: 6px; }
+        .tip-c p { margin: 0; font-size: .95rem; color: var(--txt2); }
+
+        /* ── ERROR BOX ── */
+        .err { background: rgba(239,68,68,.06); border: 2px solid rgba(239,68,68,.25); border-radius: var(--radius); padding: 18px; margin: 14px 0; }
+        .err h4 { color: var(--red); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .err p { color: var(--txt2); margin: 0; font-size: .92rem; }
+        .err .sol { background: rgba(16,185,129,.08); border-left: 3px solid var(--green); padding: 8px 14px; margin-top: 10px; border-radius: 0 8px 8px 0; }
+        .err .sol strong { color: var(--green); }
+
+        /* ── ACCORDION ── */
+        .acc { border: 1px solid rgba(255,255,255,.06); border-radius: var(--radius); margin: 14px 0; overflow: hidden; background: var(--bg3); }
+        .acc-h {
+            padding: 16px 20px; background: var(--bg3); cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: 600; color: var(--txt); transition: all .25s; font-size: .95rem;
+        }
+        .acc-h:hover { background: var(--bg4); color: var(--blue); }
+        .acc-h::after { content: '▼'; font-size: .7rem; color: var(--blue); transition: transform .25s; }
+        .acc.open .acc-h::after { transform: rotate(180deg); }
+        .acc-b { padding: 0 20px; max-height: 0; overflow: hidden; transition: all .3s; }
+        .acc.open .acc-b { padding: 20px; max-height: 3000px; }
+        .acc-b p { color: var(--txt2); font-size: .93rem; }
+
+        /* ── FEATURE LIST ── */
+        .fl { list-style: none; margin: 15px 0; }
+        .fl li {
+            padding: 12px 0 12px 36px; position: relative;
+            border-bottom: 1px solid rgba(255,255,255,.04); color: var(--txt2);
+        }
+        .fl li:last-child { border-bottom: none; }
+        .fl li::before {
+            content: '✓'; position: absolute; left: 0; color: var(--green); font-weight: bold;
+            background: rgba(16,185,129,.15); width: 24px; height: 24px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: .75rem;
+            border: 1px solid rgba(16,185,129,.25);
+        }
+
+        /* ── GRID HELPERS ── */
+        .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 20px 0; }
+        .rg { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 18px 0; }
+        .ri {
+            background: var(--bg3); padding: 10px 14px; border-radius: 8px; font-size: .83rem;
+            border: 1px solid rgba(255,255,255,.04); display: flex; align-items: center; gap: 7px;
+            transition: all .2s;
+        }
+        .ri:hover { border-color: rgba(0,212,255,.25); background: var(--bg4); }
+
+        @media (max-width: 768px) {
+            .g2 { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.8rem; }
+            .sec { padding: 24px; }
+            .tab-btn { padding: 8px 10px; font-size: .78rem; }
+        }
+
+        /* ── FOOTER ── */
+        .footer {
+            text-align: center; padding: 40px 20px; color: var(--txt3); font-size: .88rem;
+            background: var(--bg2); border-top: 1px solid rgba(0,212,255,.08);
+        }
+        .footer-logo { font-size: 1.8rem; margin-bottom: 10px; filter: drop-shadow(0 0 15px rgba(0,212,255,.4)); }
+
+        /* ── TAB COUNTER BADGE ── */
+        .tab-count {
+            position: fixed; bottom: 20px; right: 20px;
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            color: var(--bg); padding: 10px 18px; border-radius: 30px;
+            font-weight: 700; font-size: .85rem; z-index: 200;
+            box-shadow: 0 4px 20px rgba(0,212,255,.3);
+            cursor: pointer; transition: all .25s;
+        }
+        .tab-count:hover { transform: scale(1.05); box-shadow: 0 6px 25px rgba(0,212,255,.4); }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <div class="logo">🧠</div>
+        <h1>AI Recruteur Pro</h1>
+        <span class="ver">V80-Full — Multi-Tenant BYOK — Build Fév. 2026</span>
+        <p class="sub">Notice Interactive — 22 onglets — 54 000+ lignes — 3 000+ marqueurs — NeuroProfiler V7.3 — 38 dimensions</p>
+    </div>
+</header>
+
+<nav class="tab-bar">
+    <div class="tab-bar-inner">
+        <button class="tab-btn active" data-tab="demarrage">🚀 Démarrage</button>
+        <button class="tab-btn" data-tab="standard">📋 Standard</button>
+        <button class="tab-btn" data-tab="profiler">🧠 Profiler</button>
+        <button class="tab-btn" data-tab="v80">⚙️ V80 Modules</button>
+        <button class="tab-btn" data-tab="byok">🔑 BYOK & Forfaits</button>
+        <button class="tab-btn" data-tab="auth">🔐 Authentification</button>
+        <button class="tab-btn" data-tab="antifraude">🛡️ Anti-Fraude & Authenticité</button>
+        <button class="tab-btn" data-tab="analyse360">🔮 Analyse 360° FdP</button>
+        <button class="tab-btn" data-tab="executive">📋 Executive Summary</button>
+        <button class="tab-btn" data-tab="preanalyse">🩺 Pré-Analyse CV</button>
+        <button class="tab-btn" data-tab="reconciliation">🔄 Réconciliation</button>
+        <button class="tab-btn" data-tab="antihall">🛡️ Anti-Hallucination</button>
+        <button class="tab-btn" data-tab="emploi">🌍 Emploi & Marché</button>
+        <button class="tab-btn" data-tab="equipe">👥 Compatibilité</button>
+        <button class="tab-btn" data-tab="neuro">🧬 NeuroProfiler</button>
+        <button class="tab-btn" data-tab="decision">⚡ Aide Décision V71</button>
+        <button class="tab-btn" data-tab="pipo">🛡️ PIPO Detector</button>
+        <button class="tab-btn" data-tab="ml">🤖 ML & V75</button>
+        <button class="tab-btn" data-tab="exports">📥 Exports</button>
+        <button class="tab-btn" data-tab="erreurs">⚠️ Erreurs</button>
+        <button class="tab-btn" data-tab="legal">⚖️ RGPD / AI Act</button>
+        <button class="tab-btn" data-tab="faq">❓ FAQ</button>
+    </div>
+</nav>
+
+<main class="content">
+
+<!-- ═══════════════════════ DÉMARRAGE ═══════════════════════ -->
+<div class="tab-pane active" id="demarrage">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico gr">🚀</div>
+            <div><h2>Démarrage Rapide</h2></div>
+        </div>
+
+        <div class="tip ok">
+            <span class="tip-i">👋</span>
+            <div class="tip-c">
+                <h4>Bienvenue dans AI Recruteur Pro V80 !</h4>
+                <p>V80-Full (build février 2026, 54 000+ lignes, 3 000+ marqueurs) intègre : <strong>Authentification multi-tenant</strong> (login bcrypt, panel admin, gestion des comptes utilisateurs), <strong>Modèle BYOK</strong> (Bring Your Own Key — le client paie sa propre consommation API Anthropic), <strong>3 forfaits</strong> (🌱 Essentiel 99€ · 🚀 Pro 299€ · 🏢 Expert 799€/mois) avec feature gating granulaire par module, <strong>test de charge API</strong> en sidebar (5 modèles : Haiku 4.5, Sonnet 4.5, Sonnet 4.6, Opus 4.5, Opus 4.6), <strong>anti-fraude PDF</strong> (détection texte blanc, micro-polices, mots-clés ATS cachés), <strong>Score Authenticité CV</strong> algorithmique (5 axes), <strong>Réconciliation concordance→profiler</strong> (boucle de rétro-correction automatique LLM), <strong>NeuroProfiler V7.3</strong> (38 dimensions + Dark Triad, PANAS/DASS-21, Stroop Cognitif — gating par plan), retry API amélioré (5 tentatives, 220s total), rapports HTML brandés (logo, couleurs société), sélecteur de modèle par forfait. Plus toutes les fonctionnalités historiques : Analyse 360° FdP, modules sélectifs, concordance hybride, ML supervisé + croisements 4D, Executive Summary, Portfolio Dashboard, dual extraction, anti-hallucination, API SIRENE/INSEE.</p>
+            </div>
+        </div>
+
+        <h3>📱 Les 2 Onglets Principaux</h3>
+        <div class="cg">
+            <div class="cd">
+                <div class="cd-i">📋</div>
+                <h4>Onglet STANDARD</h4>
+                <p><strong>Quand ?</strong> Vous avez une fiche de poste et voulez comparer des CVs.<br><strong>Résultat :</strong> Score de matching, alertes CV, classement.</p>
+            </div>
+            <div class="cd">
+                <div class="cd-i">🧠</div>
+                <h4>Onglet PROFILER</h4>
+                <p><strong>Quand ?</strong> Vous voulez comprendre un candidat en profondeur, sans poste précis.<br><strong>Résultat :</strong> Profil psychométrique, métiers, compatibilité.</p>
+            </div>
+        </div>
+
+        <h3>⚡ Démarrage Express — 3 Minutes</h3>
+        <div class="steps">
+            <div class="step imp"><div class="step-n">1</div><div class="step-c"><h4>Choisissez votre onglet</h4><p>Standard (avec fiche de poste) ou Profiler (sans fiche de poste)</p></div></div>
+            <div class="step"><div class="step-n">2</div><div class="step-c"><h4>Glissez-déposez vos fichiers</h4><p>PDF, DOCX, TXT acceptés. Jusqu'à 150 CVs.</p></div></div>
+            <div class="step"><div class="step-n">3</div><div class="step-c"><h4>Lancez l'analyse</h4><p>15-30 sec/CV. Patientez et consultez les résultats.</p></div></div>
+        </div>
+
+        <h3>📁 Formats Acceptés</h3>
+        <table class="tbl">
+            <thead><tr><th>Format</th><th>Qualité</th><th>Conseil</th></tr></thead>
+            <tbody>
+                <tr><td><strong>PDF (texte)</strong></td><td>⭐⭐⭐⭐⭐</td><td>Format recommandé</td></tr>
+                <tr><td><strong>Word (.docx)</strong></td><td>⭐⭐⭐⭐⭐</td><td>Fonctionne très bien</td></tr>
+                <tr><td><strong>Texte (.txt)</strong></td><td>⭐⭐⭐⭐</td><td>Perte de mise en forme</td></tr>
+                <tr><td><strong>OpenDocument (.odt)</strong></td><td>⭐⭐⭐⭐</td><td>Bien supporté</td></tr>
+                <tr><td><strong>PDF (scanné)</strong></td><td>⭐⭐⭐</td><td>OCR auto avec PyMuPDF</td></tr>
+            </tbody>
+        </table>
+
+        <div class="tip wa">
+            <span class="tip-i">💡</span>
+            <div class="tip-c">
+                <h4>Pour de meilleurs résultats</h4>
+                <p>Privilégiez les PDF avec texte sélectionnable. Test : ouvrez le PDF et essayez de sélectionner du texte.</p>
+            </div>
+        </div>
+
+        <h3>🔢 Limites</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">📄</div><h4>150 CVs max</h4><p>Par session simultanée.</p></div>
+            <div class="cd"><div class="cd-i">🧠</div><h4>150 Tests max</h4><p>Tests de personnalité associables aux CVs.</p></div>
+            <div class="cd"><div class="cd-i">⏱️</div><h4>15-30 sec/CV</h4><p>Temps d'analyse moyen avec Claude AI.</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════ STANDARD ═══════════════════════ -->
+<div class="tab-pane" id="standard">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico pu">📋</div>
+            <div><h2>Onglet Standard — Étape par Étape</h2></div>
+        </div>
+        <p>Idéal quand vous avez une <strong>fiche de poste</strong> et voulez évaluer l'adéquation de candidats.</p>
+
+        <h3>📋 Les 7 Étapes</h3>
+        <div class="steps">
+            <div class="step imp">
+                <div class="step-n">1</div>
+                <div class="step-c">
+                    <h4>📋 Charger la Fiche de Poste</h4>
+                    <p>Zone d'upload <strong>HAUT GAUCHE</strong>. Glissez-déposez ou cliquez. PDF/DOCX/TXT.</p>
+                    <div class="step-w">⏳ Attendez l'Analyse 360° (10-20s) avant de continuer.</div>
+                    <div class="step-t">🆕 V80 : L'Analyse 360° détecte automatiquement si le document est bien une fiche de poste (vs CV ou autre). Elle analyse la qualité en profondeur : informations générales, définition du poste, profil recherché, rémunération, attractivité. Un score global (/100) et des recommandations d'amélioration sont affichés. Export HTML disponible.</div>
+                    <div class="step-t">✅ Plus la fiche est détaillée, plus l'analyse sera précise.</div>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">2</div>
+                <div class="step-c">
+                    <h4>📄 Charger les CVs</h4>
+                    <p>Zone <strong>HAUT DROITE</strong>. Jusqu'à 150 fichiers. Ctrl+clic pour sélection multiple.</p>
+                    <div class="step-w">⏳ Attendez les pré-analyses pour chaque CV.</div>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">3</div>
+                <div class="step-c">
+                    <h4>🎯 Vérifier le Métier Détecté</h4>
+                    <p>Détection auto depuis la fiche. Corrigez si nécessaire via le menu déroulant (969 métiers).</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">4</div>
+                <div class="step-c">
+                    <h4>🏢 Infos Société (Sidebar gauche)</h4>
+                    <p>Nom, logo, coordonnées, secteur — pour personnaliser les rapports HTML.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">5</div>
+                <div class="step-c">
+                    <h4>🧠 Tests de Personnalité (Optionnel)</h4>
+                    <p>AssessFirst, DISC, MBTI, Big Five/MyPrint. Association automatique par nom.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">6</div>
+                <div class="step-c">
+                    <h4>🏢 Contexte Société + Attentes Candidats</h4>
+                    <p>Zones texte en bas : culture, taille équipe, soft skills prioritaires, points de vigilance.</p>
+                </div>
+            </div>
+            <div class="step imp">
+                <div class="step-n">7</div>
+                <div class="step-c">
+                    <h4>▶️ Lancer l'Analyse</h4>
+                    <p>Bouton 🚀 — 15-30 sec/CV. Ne fermez pas l'onglet !</p>
+                </div>
+            </div>
+        </div>
+
+        <h3>📊 Comprendre les Résultats</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🎯</div><h4>Score Global (0-100%)</h4><p><span style="color:#34d399">Vert &gt;70%</span> · <span style="color:#fbbf24">Orange 50-70%</span> · <span style="color:#f87171">Rouge &lt;50%</span></p></div>
+            <div class="cd"><div class="cd-i">⚠️</div><h4>30 Types d'Alertes</h4><p>Gaps, incohérences, red flags, surqualification, sous-qualification...</p></div>
+            <div class="cd"><div class="cd-i">📈</div><h4>Ranking Candidats</h4><p>Classement auto par score décroissant + médailles 🥇🥈🥉</p></div>
+        </div>
+
+        <h3>⚠️ Catégories d'Alertes</h3>
+        <table class="tbl">
+            <thead><tr><th>Catégorie</th><th>Exemples</th><th>Niveau</th></tr></thead>
+            <tbody>
+                <tr><td><strong>Chronologie</strong></td><td>Gaps, chevauchements</td><td><span class="badge b-wa">Suspect</span></td></tr>
+                <tr><td><strong>Cohérence</strong></td><td>Titres vs responsabilités</td><td><span class="badge b-su">Modéré</span></td></tr>
+                <tr><td><strong>Qualification</strong></td><td>Sur/sous-qualification</td><td><span class="badge b-in">Info</span></td></tr>
+                <tr><td><strong>Red Flags</strong></td><td>Changements fréquents</td><td><span class="badge b-cr">Critique</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══════════════════════ PROFILER ═══════════════════════ -->
+<div class="tab-pane" id="profiler">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico cy">🧠</div>
+            <div><h2>Profiler Prédictif — Étape par Étape</h2></div>
+        </div>
+        <p>Analyse <strong>sans fiche de poste</strong> : profil psychométrique, métiers recommandés, compatibilité équipe.</p>
+
+        <h3>📋 Les 6 Étapes</h3>
+        <div class="steps">
+            <div class="step">
+                <div class="step-n">1</div>
+                <div class="step-c">
+                    <h4>📄 Charger les CVs</h4>
+                    <p>Jusqu'à 150 CVs. PDF/DOCX/TXT. CVs détaillés = meilleurs résultats.</p>
+                    <div class="step-w">⏳ Attendez les pré-analyses (Compatibilité Profiler + Maturité).</div>
+                    <div class="step-t">🆕 V80 : Un tableau <strong>Diagnostic Pré-Analyse</strong> apparaît dans la section 📥 Export avec le verdict par CV (✅ BON / 🟡 POSSIBLE / 🟠 MODÉRÉ / 🔴 RISQUÉ) et le type de format détecté.</div>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">2</div>
+                <div class="step-c">
+                    <h4>✅ Sélectionner les CVs</h4>
+                    <p>Cochez les CVs à analyser. "Tout sélectionner" disponible.</p>
+                    <div class="step-t">✅ Commencez par ceux avec Compatibilité Profiler &gt;70%.</div>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">3</div>
+                <div class="step-c">
+                    <h4>🧠 Tests de Personnalité (Recommandé)</h4>
+                    <p>Fiabilité ~65% sans test → ~85-90% avec test. AssessFirst, DISC, MBTI, Big Five.</p>
+                </div>
+            </div>
+            <div class="step imp">
+                <div class="step-n">4</div>
+                <div class="step-c">
+                    <h4>⚙️ Configurer les Modules V80</h4>
+                    <p>6 checkboxes : NeuroProfiler, Profiler IA, Marché, Portrait LLM, Fiabilité, Maturité.</p>
+                    <div class="step-d">Pipeline affiché : 🧬 → 🤖 → 🇫🇷 → 🎭 → 📋 → 🌳 avec estimation temps.</div>
+                    <div class="step-w">⚠️ Marché et Portrait LLM nécessitent le Profiler IA activé.</div>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">5</div>
+                <div class="step-c">
+                    <h4>🩺 Vérifier le Diagnostic Pré-Analyse (V80)</h4>
+                    <p>Dans la section <strong>📥 Exporter la Pré-Analyse</strong>, un tableau récapitulatif affiche pour chaque CV :</p>
+                    <table class="tbl" style="width:100%; margin:10px 0;">
+                        <tr><th>Colonne</th><th>Description</th></tr>
+                        <tr><td>🩺 Verdict</td><td>✅ BON — 🟡 POSSIBLE — 🟠 MODÉRÉ — 🔴 RISQUÉ</td></tr>
+                        <tr><td>📐 Format</td><td>Type de CV détecté : standard, multi-colonnes (Canva/Figma), graphique éclaté (PowerPoint), polices non standard (Illustrator/Photoshop)</td></tr>
+                        <tr><td>🌐 Langue</td><td>FR, EN ou MIX — détection automatique</td></tr>
+                        <tr><td>⚠️ Alertes</td><td>Titre absent, contact manquant, peu de dates, section XP absente, CV trop court/long, extrait par OCR</td></tr>
+                    </table>
+                    <div class="step-t">✅ Si tous les CV sont ✅ BON → lancez en confiance.</div>
+                    <div class="step-w">⚠️ Si un CV est 🔴 RISQUÉ → demandez un CV au format texte (Word/PDF) avant de lancer.</div>
+                    <div class="step-d">📐 Les CV graphiques (Canva, Figma, Illustrator) sont signalés avec le type exact de problème d'extraction.</div>
+                </div>
+            </div>
+            <div class="step imp">
+                <div class="step-n">6</div>
+                <div class="step-c">
+                    <h4>▶️ Lancer le Profiler</h4>
+                    <p>Bouton 🔮. Chronomètre rouge ⏱️ pendant l'analyse, vert ✅ à la fin.</p>
+                    <div class="step-t">🆕 V80 : Pendant le run, chaque CV affiche son verdict : <code>📋 Fiabilité CV: 72% — ✅ BON POUR ANALYSE</code></div>
+                </div>
+            </div>
+        </div>
+
+        <h3>📊 Ce que Produit le Profiler</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🎯</div><h4>Métiers Actuels (Top 5)</h4><p>Score compatibilité + justification détaillée.</p></div>
+            <div class="cd"><div class="cd-i">🎓</div><h4>Métiers avec Formation</h4><p>Accessibles avec 3-12 mois de formation.</p></div>
+            <div class="cd"><div class="cd-i">🚀</div><h4>Métiers du Futur</h4><p>Horizons 2025-2030, émergents et IA-augmentés.</p></div>
+            <div class="cd"><div class="cd-i">💼</div><h4>Offres Emploi</h4><p>Recherche auto France Travail avec matching.</p></div>
+            <div class="cd"><div class="cd-i">👥</div><h4>Compatibilité Équipe</h4><p>20 types de relations professionnelles.</p></div>
+            <div class="cd"><div class="cd-i">🏢</div><h4>Test 3 Entreprises</h4><p>Matching culture sur 6 dimensions.</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════ V80 MODULES ═══════════════════════ -->
+<div class="tab-pane" id="v80">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico in">⚙️</div>
+            <div><h2>V80 — Modules, Dual Extraction & Pré-Analyse</h2></div>
+        </div>
+
+        <div class="tip ok">
+            <span class="tip-i">⚡</span>
+            <div class="tip-c">
+                <h4>Le recruteur reprend le contrôle</h4>
+                <p>Avant V80 : toutes les analyses (~60-80s/CV). Depuis V80 : vous choisissez. Juste le NeuroProfiler local ? 2s/CV. Rapport complet ? Activez tout.</p>
+            </div>
+        </div>
+
+        <h3>⚙️ Les 6 Modules</h3>
+        <table class="tbl">
+            <thead><tr><th>Module</th><th>Type</th><th>Temps</th><th>Description</th><th>Dépend.</th></tr></thead>
+            <tbody>
+                <tr><td><strong>🧬 NeuroProfiler</strong></td><td><span class="badge b-ok">Local</span></td><td>~2s</td><td>40+ dimensions, Big Five, RIASEC, HPI/TDAH/TSA</td><td>—</td></tr>
+                <tr><td><strong>🤖 Profiler IA</strong></td><td><span class="badge b-wa">API</span></td><td>~30-40s</td><td>Analyse sémantique Claude Sonnet complète</td><td>—</td></tr>
+                <tr><td><strong>🇫🇷 Positionnement Marché</strong></td><td><span class="badge b-wa">API</span></td><td>~10-15s</td><td>Employabilité, salaire, entreprises cibles</td><td>Profiler IA</td></tr>
+                <tr><td><strong>🎭 Portrait LLM</strong></td><td><span class="badge b-wa">API</span></td><td>~15-20s</td><td>Synthèse narrative enrichie</td><td>Profiler IA</td></tr>
+                <tr><td><strong>📋 Fiabilité + Concordance</strong></td><td><span class="badge b-ok">Local</span>+<span class="badge b-wa">API</span></td><td>~2-8s</td><td>13 sections regex + audit LLM optionnel</td><td>—</td></tr>
+                <tr><td><strong>🌳 Maturité</strong></td><td><span class="badge b-ok">Local</span></td><td>~2s</td><td>Niveau de maturité professionnelle</td><td>—</td></tr>
+            </tbody>
+        </table>
+
+        <div class="tip wa">
+            <span class="tip-i">⚠️</span>
+            <div class="tip-c">
+                <h4>Règles de dépendance</h4>
+                <p>Marché et Portrait LLM nécessitent le Profiler IA. Au minimum, NeuroProfiler OU Profiler IA doit être coché.</p>
+            </div>
+        </div>
+
+        <h3>🆕 V80 — Extraction Robuste Multi-Format</h3>
+        <p>V80 ajoute une cascade d'extraction à 5 niveaux + une <strong>dual extraction intelligente</strong> pour gérer tous les types de CV :</p>
+
+        <div class="tip ok">
+            <span class="tip-i">🧠</span>
+            <div class="tip-c">
+                <h4>Dual Extraction (V80)</h4>
+                <p>Chaque PDF est traité en parallèle par extraction texte ET OCR. Un diagnostic qualité compare les deux résultats et sélectionne automatiquement le meilleur. Détecte : CHARABIA (polices CJK), FRACTURED (layout éclaté), COLUMN_MIX (colonnes mélangées), CV scannés/images.</p>
+            </div>
+        </div>
+        <div class="step-grid">
+            <div class="step-card">
+                <div class="step-num">1</div>
+                <h4>pdfplumber</h4>
+                <p>Extraction texte native. Fonctionne pour 75% des CV (Word, Google Docs, LaTeX).</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">2</div>
+                <h4>pypdf</h4>
+                <p>Fallback si pdfplumber échoue ou donne un texte trop court (&lt;100 chars).</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">3</div>
+                <h4>Diagnostic Qualité</h4>
+                <p>Détecte CHARABIA (polices CJK), FRACTURED (layout éclaté), COLUMN_MIX (colonnes mélangées).</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">4</div>
+                <h4>OCR Adaptatif</h4>
+                <p>Tesseract via fitz ou pdf2image. Langue auto-détectée (fra/eng/fra+eng).</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">5</div>
+                <h4>Claude PDF Direct</h4>
+                <p>Fallback ultime : Claude lit le PDF comme une image. Gère les colonnes séparément.</p>
+            </div>
+        </div>
+
+        <h3>⏱️ Timer Temps Réel</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🔴</div><h4>En cours</h4><p>Bandeau rouge, chrono MM:SS, mis à jour par étape.</p></div>
+            <div class="cd"><div class="cd-i">📊</div><h4>Estimation dynamique</h4><p>Après le 1er CV, recalcul du temps restant.</p></div>
+            <div class="cd"><div class="cd-i">✅</div><h4>Résumé final</h4><p>Bandeau vert : temps total + moyenne/CV.</p></div>
+            <div class="cd"><div class="cd-i">📋</div><h4>Pipeline</h4><p>Affichage 🧬→🤖→🇫🇷→🎭→📋→🌳 + estimation.</p></div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ═══════════════════════ V80 BYOK & FORFAITS ═══════════════════════ -->
+<div class="tab-pane" id="byok">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico or">🔑</div>
+            <div><h2>V80 — BYOK, 3 Forfaits & Test de Charge API</h2></div>
+        </div>
+
+        <div class="tip ok">
+            <span class="tip-i">🆕</span>
+            <div class="tip-c">
+                <h4>Nouveau en V80 — Modèle BYOK</h4>
+                <p><strong>Bring Your Own Key</strong> : chaque client utilise sa propre clé API Anthropic. La consommation de tokens est facturée directement par Anthropic sur le compte du client. TDJ Solutions ne paie pas et ne voit pas la consommation.</p>
+            </div>
+        </div>
+
+        <h3>💰 Coût API par CV (BYOK)</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🌱</div><h4>Essentiel : $0.35→0.80 / CV</h4><p>6 modules actifs. Modèle Sonnet 4.6. 10 CV Standard/mois.</p></div>
+            <div class="cd"><div class="cd-i">🚀</div><h4>Pro : $0.50→0.90 / CV</h4><p>9 modules actifs. Opus 4.5 + Sonnet 4.6. 50 CV Standard + 15 Profiler/mois.</p></div>
+            <div class="cd"><div class="cd-i">🏢</div><h4>Expert : $0.90→1.60 / CV</h4><p>16 modules actifs. Opus 4.5 + Sonnet 4.6. 150 CV Standard + 150 Profiler/mois.</p></div>
+        </div>
+
+        <h3>📋 Les 3 Forfaits</h3>
+        <table class="tbl">
+            <thead><tr><th>Forfait</th><th>Prix</th><th>Modèle IA</th><th>CV/mois</th><th>Features clés</th></tr></thead>
+            <tbody>
+                <tr><td><strong>🌱 Essentiel</strong></td><td>99€/mois HT</td><td>Sonnet 4.6</td><td>10 Standard</td><td>Analyse CV, contrôles qualité, détection IA (182 marqueurs), Big Five/RIASEC, Portrait candidat, PDF brandé</td></tr>
+                <tr><td><strong>🚀 Pro</strong></td><td>299€/mois HT</td><td>Opus 4.5 + Sonnet 4.6</td><td>50 Standard + 15 Profiler</td><td>+ Anti-Fraude PDF, Profiler Prédictif IA, Concordance, Dark Triad, HPI/TDAH/DYS, Rapport individuel</td></tr>
+                <tr><td><strong>🏢 Expert</strong></td><td>799€/mois HT</td><td>Opus 4.5 + Sonnet 4.6</td><td>150 Standard + 150 Profiler</td><td>+ Portrait LLM, PANAS/DASS/Stroop, §5/§6/§7, Marché, Compatibilité, Portfolio ∞, Executive Summary, White-label, API SIRENE, Support dédié 24/7</td></tr>
+            </tbody>
+        </table>
+        
+        <div class="tip info">
+            <span class="tip-i">🔒</span>
+            <div class="tip-c">
+                <h4>Feature Gating par Module (V80)</h4>
+                <p>Chaque module est contrôlé individuellement. Par exemple : Big Five/RIASEC sont accessibles dès Essentiel, mais Dark Triad nécessite Pro, et PANAS/DASS/Stroop nécessitent Expert. Le système affiche un badge 🔒 avec le plan requis quand une feature est verrouillée. 16 modules au total, 6 activés en Essentiel, 9 en Pro, 16 en Expert.</p>
+            </div>
+        </div>
+
+        <h3>🩺 Test de Charge API (Sidebar)</h3>
+        <p>Bouton <strong>🩺 Tester la disponibilité API</strong> dans la sidebar. Envoie un micro-prompt de 5 tokens à chaque modèle et affiche l'état en temps réel :</p>
+        <table class="tbl">
+            <thead><tr><th>Modèle testé</th><th>Résultat possible</th><th>Signification</th></tr></thead>
+            <tbody>
+                <tr><td>⚡ Haiku 4.5</td><td>🟢 OK — 1.2s</td><td>Disponible, temps normal</td></tr>
+                <tr><td>🎯 Sonnet 4.5</td><td>🟡 Lent — 5.3s</td><td>Charge modérée, passera mais plus lent</td></tr>
+                <tr><td>🚀 Sonnet 4.6</td><td>🟠 Très lent — 12s</td><td>Charge élevée, risque de timeout</td></tr>
+                <tr><td>👑 Opus 4.5</td><td>🔴 SURCHARGÉ (529)</td><td>Overload Anthropic — ne pas lancer</td></tr>
+                <tr><td>💎 Opus 4.6</td><td>🔑 Clé invalide</td><td>Problème d'authentification</td></tr>
+            </tbody>
+        </table>
+
+        <div class="tip wa">
+            <span class="tip-i">💡</span>
+            <div class="tip-c">
+                <h4>Suggestions de fallback intelligentes</h4>
+                <p>Si Opus 4.5 est surchargé mais Sonnet 4.6 répond, le système vous propose automatiquement de basculer. Coût du test : ~$0.004 (quasi gratuit). Le badge <strong>ACTIF</strong> indique quel modèle est utilisé par votre forfait.</p>
+            </div>
+        </div>
+
+        <h3>🔄 Retry API Amélioré (V80)</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🔁</div><h4>5 tentatives</h4><p>Délais exponentiels : 10s → 20s → 40s → 70s → 80s (total 220s max).</p></div>
+            <div class="cd"><div class="cd-i">🛡️</div><h4>Gestion 529/503/500</h4><p>Overload, maintenance, erreurs serveur — retry automatique avec backoff.</p></div>
+            <div class="cd"><div class="cd-i">📊</div><h4>Inventaire API</h4><p>20 appels API répartis en 6 phases. 13/20 respectent le choix de modèle du forfait.</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════ V80 AUTHENTIFICATION MULTI-TENANT ═══════════════════════ -->
+<div class="tab-pane" id="auth">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico gr">🔐</div>
+            <div><h2>V80 — Authentification Multi-Tenant & Panel Admin</h2></div>
+        </div>
+
+        <div class="tip ok">
+            <span class="tip-i">🆕</span>
+            <div class="tip-c">
+                <h4>Nouveau en V80-Full — Architecture Multi-Tenant</h4>
+                <p>Chaque utilisateur dispose d'un compte authentifié avec un plan associé (Essentiel, Pro, Expert). L'accès aux fonctionnalités est contrôlé par <strong>feature gating</strong> granulaire. Un <strong>panel admin</strong> permet de créer, modifier et supprimer des comptes.</p>
+            </div>
+        </div>
+
+        <h3>🔑 Page de Connexion</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">👤</div><h4>Sélection de profil</h4><p>Liste déroulante des utilisateurs enregistrés. Mot de passe hashé en bcrypt (fallback SHA-256 si bcrypt absent).</p></div>
+            <div class="cd"><div class="cd-i">🔒</div><h4>Hashage bcrypt</h4><p>Les mots de passe en clair sont automatiquement migrés au premier lancement. Aucun mot de passe stocké en clair après initialisation.</p></div>
+            <div class="cd"><div class="cd-i">🏷️</div><h4>Tenant ID</h4><p>Chaque utilisateur reçoit un identifiant unique (<code>tenant-nom-uuid</code>) pour l'isolation des données.</p></div>
+            <div class="cd"><div class="cd-i">📋</div><h4>Session persistante</h4><p>Plan, rôle, display_name et tenant_id stockés en session Streamlit.</p></div>
+        </div>
+
+        <h3>🛡️ Panel Administration</h3>
+        <p>Accessible uniquement par l'administrateur (authentification requise avec mot de passe admin).</p>
+        <div class="steps">
+            <div class="step imp">
+                <div class="step-n">1</div>
+                <div class="step-c">
+                    <h4>Créer un compte</h4>
+                    <p>Nom d'utilisateur, mot de passe (6 chars min), display name, choix du plan. Le tenant_id est généré automatiquement avec UUID.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">2</div>
+                <div class="step-c">
+                    <h4>Changer de plan</h4>
+                    <p>Upgrade/downgrade instantané. Les limites et le feature gating s'appliquent immédiatement.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">3</div>
+                <div class="step-c">
+                    <h4>Supprimer un compte</h4>
+                    <p>Protection : le compte admin ne peut pas se supprimer lui-même.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">4</div>
+                <div class="step-c">
+                    <h4>Tableau de bord</h4>
+                    <p>Vue complète : utilisateur, plan, tenant_id, rôle. Comptage par plan avec limites max (Essentiel: 20, Pro: 40, Expert: 50 comptes).</p>
+                </div>
+            </div>
+        </div>
+
+        <h3>🔒 Matrice d'Accès par Plan</h3>
+        <table class="tbl">
+            <thead><tr><th>Module</th><th>🌱 Essentiel</th><th>🚀 Pro</th><th>🏢 Expert</th></tr></thead>
+            <tbody>
+                <tr><td>Analyse CV Standard</td><td>✅ (10/mois)</td><td>✅ (50/mois)</td><td>✅ (150/mois)</td></tr>
+                <tr><td>Anti-Fraude PDF</td><td>❌</td><td>✅</td><td>✅</td></tr>
+                <tr><td>Profiler Prédictif IA</td><td>❌</td><td>✅ (15/mois)</td><td>✅ (150/mois)</td></tr>
+                <tr><td>Concordance CV ↔ Profiler</td><td>❌</td><td>✅</td><td>✅</td></tr>
+                <tr><td>Big Five / RIASEC</td><td>✅</td><td>✅</td><td>✅</td></tr>
+                <tr><td>Dark Triad</td><td>❌</td><td>✅</td><td>✅</td></tr>
+                <tr><td>PANAS/DASS + Stroop</td><td>❌</td><td>❌</td><td>✅</td></tr>
+                <tr><td>Détection HPI/TDAH/DYS</td><td>❌</td><td>✅</td><td>✅</td></tr>
+                <tr><td>§5 Atypique / §6 Future / §7 Crash</td><td>❌</td><td>❌</td><td>✅</td></tr>
+                <tr><td>Marché / Compatibilité / Veille</td><td>❌</td><td>❌</td><td>✅</td></tr>
+                <tr><td>Portfolio + Executive Summary</td><td>❌</td><td>❌</td><td>✅</td></tr>
+                <tr><td>White-label + SIRENE</td><td>❌</td><td>❌</td><td>✅</td></tr>
+                <tr><td>Utilisateurs max</td><td>1</td><td>3</td><td>Illimité</td></tr>
+            </tbody>
+        </table>
+
+        <div class="tip wa">
+            <span class="tip-i">⚙️</span>
+            <div class="tip-c">
+                <h4>Note production</h4>
+                <p>En production, les utilisateurs doivent être migrés vers PostgreSQL/Supabase. Le stockage actuel (session_state) est adapté au prototypage et aux démos. Les mots de passe sont hashés mais la persistence nécessite un backend.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════ V80 ANTI-FRAUDE & AUTHENTICITÉ ═══════════════════════ -->
+<div class="tab-pane" id="antifraude">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico re">🛡️</div>
+            <div><h2>V80 — Anti-Fraude PDF & Score Authenticité CV</h2></div>
+        </div>
+
+        <div class="tip da">
+            <span class="tip-i">📊</span>
+            <div class="tip-c">
+                <h4>Pourquoi ?</h4>
+                <p>44% des candidats mentent lors du recrutement (Resume Builder 2025). 73.4% utiliseraient l'IA pour embellir leur CV. Les outils comme TailoredCV, Jobscan, Rezi génèrent des CV sur-optimisés pour les ATS. V80 détecte ces fraudes <strong>sans appel API supplémentaire</strong>.</p>
+            </div>
+        </div>
+
+        <h3>🔍 Anti-Fraude PDF — Détection Technique</h3>
+        <p>Analyse le fichier PDF brut pour détecter les manipulations techniques :</p>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">👻</div><h4>Texte blanc / invisible</h4><p>Mots-clés en police blanche (rgb 255,255,255) ou transparente, invisibles à l'œil mais lus par les ATS.</p></div>
+            <div class="cd"><div class="cd-i">🔬</div><h4>Micro-polices (1-2pt)</h4><p>Texte en taille 1-2pt, illisible mais parsé par les systèmes automatiques.</p></div>
+            <div class="cd"><div class="cd-i">🏷️</div><h4>Mots-clés ATS cachés</h4><p>Liste de keywords professionnels injectés hors zone visible pour gonfler le matching.</p></div>
+            <div class="cd"><div class="cd-i">📄</div><h4>Métadonnées suspectes</h4><p>Templates Europass/Canva avec couches cachées dans les métadonnées PDF.</p></div>
+        </div>
+        <table class="tbl">
+            <thead><tr><th>Niveau</th><th>Score</th><th>Impact</th></tr></thead>
+            <tbody>
+                <tr><td><span class="badge b-ok">🟢 LOW</span></td><td>0-2</td><td>RAS — CV propre</td></tr>
+                <tr><td><span class="badge b-wa">🟠 MEDIUM</span></td><td>3-5</td><td>Éléments suspects — vérifier</td></tr>
+                <tr><td><span class="badge b-cr">🔴 HIGH</span></td><td>6+</td><td>Fraude probable — pénalité score</td></tr>
+            </tbody>
+        </table>
+
+        <h3>🎯 Score Authenticité CV — 5 Composantes (0 appel API)</h3>
+        <p>Score de 0 à 100 (100 = authentique). 100% algorithmique, aucun appel API supplémentaire. Intégré dans le pipeline d'analyse standard.</p>
+
+        <table class="tbl">
+            <thead><tr><th>#</th><th>Composante</th><th>Max pénalité</th><th>Ce qu'il détecte</th></tr></thead>
+            <tbody>
+                <tr><td><strong>1</strong></td><td>📐 Similarité CV ↔ JD</td><td>-40 pts</td><td>CV sur-taillé pour l'offre (cosine-like : unigrams, bigrams, séquences copiées). Seuils : &gt;90% coverage = -30pts, &gt;80% = -20pts</td></tr>
+                <tr><td><strong>2</strong></td><td>🤖 Détection langage IA</td><td>-25 pts</td><td>24 buzzwords FR/EN (<em>passionné par, force de proposition, orientation résultats, environnement dynamique</em>…), uniformité syntaxique, chiffres ronds, 5 patterns structurels IA</td></tr>
+                <tr><td><strong>3</strong></td><td>👻 Ghost Skills</td><td>-15 pts</td><td>Hard skills listées dans l'offre mais introuvables dans le CV (matching 3 niveaux : phrase exacte → mots significatifs → mot long en contexte)</td></tr>
+                <tr><td><strong>4</strong></td><td>📈 Indice d'inflation</td><td>-15 pts</td><td>Intègre indice_sincérité (1-10) et parcours_atypique (INCOHERENT/DESCENDANT). Sincérité ≤4 = -20pts</td></tr>
+                <tr><td><strong>5</strong></td><td>📄 Score Fraude PDF</td><td>-30 pts</td><td>Intègre le score anti-fraude PDF (texte blanc, micro-polices, mots-clés ATS cachés). HIGH = -25pts</td></tr>
+            </tbody>
+        </table>
+
+        <h3>🏷️ Niveaux d'Authenticité</h3>
+        <table class="tbl">
+            <thead><tr><th>Niveau</th><th>Score</th><th>Verdict</th></tr></thead>
+            <tbody>
+                <tr><td><span class="badge b-ok">✅ AUTHENTIQUE</span></td><td>≥ 80</td><td>CV naturel, pas de manipulation détectée</td></tr>
+                <tr><td><span class="badge b-in">🟡 ACCEPTABLE</span></td><td>60-79</td><td>Quelques signaux — vérifier en entretien</td></tr>
+                <tr><td><span class="badge b-wa">🟠 SUSPECT</span></td><td>40-59</td><td>CV probablement retouché/IA — vigilance requise</td></tr>
+                <tr><td><span class="badge b-cr">🔴 ALERTE</span></td><td>&lt; 40</td><td>CV massivement taillé ou généré par IA</td></tr>
+            </tbody>
+        </table>
+
+        <h3>📊 Validation — Discrimination Authentique vs IA</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">✅</div><h4>CV authentique + JD matching</h4><p>Score : <strong>92/100</strong> — Coverage 42%, 2 buzzwords, 0 pattern IA</p></div>
+            <div class="cd"><div class="cd-i">🤖</div><h4>CV IA + même JD matching</h4><p>Score : <strong>67/100</strong> — Coverage 50%, 9 buzzwords, 2 patterns IA</p></div>
+            <div class="cd"><div class="cd-i">🎯</div><h4>Delta discrimination</h4><p><strong>25 points</strong> d'écart sur profil matching, <strong>52 points</strong> sur profil non-lié</p></div>
+        </div>
+
+        <h3>⚖️ Cadre Juridique (France)</h3>
+        <div class="tip wa">
+            <span class="tip-i">⚖️</span>
+            <div class="tip-c">
+                <h4>Faux et usage de faux (Code pénal 441-1)</h4>
+                <p>3 ans de prison + 45 000€ d'amende. Professions réglementées : 2-5 ans + 30 000-75 000€. Licenciement pour faute grave si le mensonge a été déterminant pour l'embauche.</p>
+            </div>
+        </div>
+
+        <h3>🔒 Gating — Forfait Pro+ uniquement</h3>
+        <p>L'anti-fraude PDF et le Score Authenticité CV sont disponibles à partir du forfait <strong>Pro</strong>. Les forfaits Essentiel n'y ont pas accès. Le score est affiché dans un expander dédié dans Streamlit et intégré dans le rapport HTML.</p>
+    </div>
+</div>
+
+
+<!-- ═══════════════════════ ANALYSE 360° FICHE DE POSTE ═══════════════════════ -->
+<div class="tab-pane" id="analyse360">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico pu">🔮</div>
+            <div><h2>V80 — Analyse 360° de la Fiche de Poste</h2></div>
+        </div>
+
+        <div class="tip ok">
+            <span class="tip-i">🆕</span>
+            <div class="tip-c">
+                <h4>Nouveau en V80</h4>
+                <p>Dès le chargement de la fiche de poste, Claude l'analyse en profondeur <strong>avant même de toucher un CV</strong>. Résultat : un diagnostic complet avec score, forces, faiblesses et recommandations d'amélioration.</p>
+            </div>
+        </div>
+
+        <h3>🔍 Détection Automatique du Type de Document</h3>
+        <p>L'analyse identifie automatiquement si le document uploadé est :</p>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">✅</div><h4>Fiche de Poste</h4><p>Titre, missions, compétences requises, profil recherché → analyse 360° lancée.</p></div>
+            <div class="cd"><div class="cd-i">⚠️</div><h4>CV détecté</h4><p>Parcours personnel détecté → alerte : « Ce document ressemble à un CV, pas une fiche de poste ».</p></div>
+            <div class="cd"><div class="cd-i">❌</div><h4>Autre document</h4><p>Lettre de motivation, rapport, etc. → message d'erreur adapté.</p></div>
+        </div>
+
+        <h3>📊 Les 7 Axes d'Analyse</h3>
+        <table class="tbl">
+            <thead><tr><th>Axe</th><th>Éléments vérifiés</th><th>Impact score</th></tr></thead>
+            <tbody>
+                <tr><td><strong>A) Informations Générales</strong></td><td>Intitulé, entreprise, localisation, type contrat, télétravail</td><td>Élevé</td></tr>
+                <tr><td><strong>B) Définition du Poste</strong></td><td>Missions, responsabilités, périmètre, objectifs, KPIs, reporting</td><td>Élevé</td></tr>
+                <tr><td><strong>C) Profil Recherché</strong></td><td>Niveau d'XP, formation requise, hard skills, soft skills, langues, certifications</td><td>Élevé</td></tr>
+                <tr><td><strong>D) Conditions & Rémunération</strong></td><td>Fourchette salariale, avantages, horaires, déplacements</td><td>Moyen</td></tr>
+                <tr><td><strong>E) Processus de Recrutement</strong></td><td>Étapes, délais, contact RH identifié</td><td>Faible</td></tr>
+                <tr><td><strong>F) Attractivité</strong></td><td>Valeurs, culture, perspectives, différenciation marché</td><td>Moyen</td></tr>
+                <tr><td><strong>G) Inclusivité</strong></td><td>Langage non genré, mention handicap, diversité</td><td>Faible</td></tr>
+            </tbody>
+        </table>
+
+        <h3>📋 Ce que Produit l'Analyse 360°</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🎯</div><h4>Score Global (/100)</h4><p>Note de qualité de la fiche. Adapté au type de contrat (CDI plus exigeant que CDD).</p></div>
+            <div class="cd"><div class="cd-i">✅</div><h4>Points Forts</h4><p>Ce qui est bien rédigé et complet dans la fiche.</p></div>
+            <div class="cd"><div class="cd-i">⚠️</div><h4>Points Manquants</h4><p>Informations absentes ou insuffisantes.</p></div>
+            <div class="cd"><div class="cd-i">💡</div><h4>Recommandations</h4><p>Suggestions concrètes pour améliorer la fiche avant diffusion.</p></div>
+        </div>
+
+        <h3>📥 Export HTML</h3>
+        <p>Bouton <strong>📥 Télécharger l'Analyse 360°</strong> disponible sous l'analyse. Génère un rapport HTML professionnel avec le branding société (logo, couleurs) exportable et partageable.</p>
+
+        <h3>🔒 Protection du Cache</h3>
+        <div class="tip wa">
+            <span class="tip-i">💾</span>
+            <div class="tip-c">
+                <h4>Hash-based protection</h4>
+                <p>V80 utilise un hash MD5 du fichier pour éviter de relancer l'analyse 360° à chaque rechargement Streamlit. Tant que le même fichier est chargé, l'analyse est conservée. Si vous changez de fichier, une nouvelle analyse est lancée automatiquement.</p>
+            </div>
+        </div>
+
+        <h3>📋 Analyse de la FdP Seule (sans CV)</h3>
+        <p>🆕 V80 permet d'analyser <strong>uniquement</strong> la fiche de poste, sans charger aucun CV. Utile pour les RH qui veulent valider la qualité de leur fiche avant publication. Le bouton <strong>🔍 Analyser la Fiche de Poste</strong> apparaît si aucun CV n'est chargé.</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════ EXECUTIVE SUMMARY & PORTFOLIO ═══════════════════════ -->
+<div class="tab-pane" id="executive">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico gr">📋</div>
+            <div><h2>V80 — Executive Summary & Portfolio Dashboard</h2></div>
+        </div>
+
+        <div class="tip ok">
+            <span class="tip-i">🆕</span>
+            <div class="tip-c">
+                <h4>Pour le DRH pressé</h4>
+                <p>Deux nouvelles vues : l'Executive Summary condense chaque candidat en « 1 page décision », le Portfolio Dashboard agrège N candidats en un tableau comparatif instantané.</p>
+            </div>
+        </div>
+
+        <h3>⚡ Executive Summary — Vue « 1 Page Décision »</h3>
+        <p>Affiché en premier dans l'onglet Synthèse RH, pour chaque candidat analysé :</p>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🎯</div><h4>Score Global Unique</h4><p>Un seul chiffre synthétique intégrant toutes les dimensions analysées.</p></div>
+            <div class="cd"><div class="cd-i">🚦</div><h4>Catégorisation</h4><p><span style="color:#34d399">PRÊT</span> · <span style="color:#fbbf24">À SURVEILLER</span> · <span style="color:#f87171">À RISQUE</span></p></div>
+            <div class="cd"><div class="cd-i">📌</div><h4>3 Signaux Clés</h4><p>Les 3 informations les plus importantes à retenir sur ce candidat.</p></div>
+            <div class="cd"><div class="cd-i">💬</div><h4>Phrase Décisionnelle</h4><p>Une recommandation unique et actionnable calibrée sur le profil.</p></div>
+        </div>
+
+        <h3>📊 Portfolio Dashboard — Agrégation Multi-CV</h3>
+        <p>Quand vous analysez plusieurs candidats, le Portfolio Dashboard offre une vue agrégée :</p>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">📋</div><h4>Tableau Catégorisé</h4><p>Tri automatique : PRÊT / À SURVEILLER / À RISQUE avec médailles 🥇🥈🥉.</p></div>
+            <div class="cd"><div class="cd-i">📈</div><h4>Métriques Globales</h4><p>Score moyen, écart-type, répartition par catégorie, temps d'analyse total.</p></div>
+            <div class="cd"><div class="cd-i">🔍</div><h4>Comparaison Rapide</h4><p>Vue en colonnes des dimensions clés pour chaque candidat, côte à côte.</p></div>
+        </div>
+
+        <h3>🛡️ Protections Anti-Rétro-Ingénierie (V80)</h3>
+        <div class="tip da">
+            <span class="tip-i">🔒</span>
+            <div class="tip-c">
+                <h4>Watermarks invisibles dans les rapports HTML</h4>
+                <p>V80 intègre des watermarks invisibles dispersés dans le code HTML des rapports candidats. Le texte est fragmenté en spans avec du contenu invisible intercalé. Objectif : empêcher le copier-coller brut des analyses pour réutilisation frauduleuse tout en préservant la lisibilité à l'écran.</p>
+            </div>
+        </div>
+
+        <h3>🎭 Portrait Standard Intégré (V80)</h3>
+        <p>🆕 Dans l'onglet <strong>Analyse Standard</strong>, un Portrait Profiler complet est désormais intégré directement dans le rapport HTML de chaque candidat. Plus besoin de basculer sur le Profiler pour obtenir la synthèse narrative — elle est générée automatiquement si le module Portrait LLM est activé.</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════ V80 PRÉ-ANALYSE CV ═══════════════════════ -->
+<div class="tab-pane" id="preanalyse">
+    <div class="sec">
+        <div class="sec-header">
+            <div class="sec-ico gn">🩺</div>
+            <div><h2>V80 — Pré-Analyse CV & Diagnostic Extraction</h2></div>
+        </div>
+
+        <div class="info-box" style="background:rgba(16,185,129,.08); border-color:rgba(16,185,129,.3); padding:20px; border-radius:12px; margin-bottom:25px;">
+            <h4 style="color:#10b981;">🆕 Nouveau en V80</h4>
+            <p>Avant de lancer le Profiler, V80 analyse automatiquement chaque CV pour détecter les problèmes d'extraction (colonnes mélangées, texte illisible, layout fracturé) et produit un <strong>verdict pré-analyse</strong> indiquant si le CV est prêt pour une analyse fiable.</p>
+        </div>
+
+        <h3>🩺 Les 4 Verdicts</h3>
+        <table class="tbl" style="width:100%">
+            <tr><th>Verdict</th><th>Signification</th><th>Action</th></tr>
+            <tr><td>✅ BON POUR ANALYSE</td><td>CV bien structuré, texte proprement extrait, toutes les sections détectées</td><td>Lancez le Profiler en confiance</td></tr>
+            <tr><td>🟡 ANALYSE POSSIBLE</td><td>1-2 points d'attention mineurs (titre absent, CV court)</td><td>Lancez le Profiler, résultats fiables avec réserves mineures</td></tr>
+            <tr><td>🟠 DISCORDANCES MODÉRÉES</td><td>Problèmes d'extraction ou de structure (colonnes mélangées, peu de dates)</td><td>Vérifiez le rapport manuellement après analyse</td></tr>
+            <tr><td>🔴 DISCORDANCES FORTES</td><td>Texte illisible, section XP absente, cumul de défauts</td><td>Demandez un CV au format texte avant de lancer</td></tr>
+        </table>
+
+        <h3>📐 Détection de Layout</h3>
+        <table class="tbl" style="width:100%">
+            <tr><th>Layout</th><th>Description</th><th>Cascade d'extraction V80</th></tr>
+            <tr><td><strong>STANDARD</strong></td><td>CV 1 colonne (Word, Google Docs, LaTeX)</td><td>pdfplumber → extraction directe</td></tr>
+            <tr><td><strong>COLUMN_MIX</strong></td><td>CV 2-3 colonnes (Canva, Figma, Zety, CV Designr)</td><td>pdfplumber → OCR → Claude PDF Direct</td></tr>
+            <tr><td><strong>FRACTURED</strong></td><td>Layout graphique éclaté (PowerPoint, infographies)</td><td>pdfplumber → OCR (fitz/Tesseract)</td></tr>
+            <tr><td><strong>CHARABIA</strong></td><td>Polices custom (Illustrator, Photoshop aplati)</td><td>OCR → Claude PDF Direct</td></tr>
+        </table>
+
+        <h3>🔧 Corrections Concordance V80-FIX</h3>
+        <p>17 patches chirurgicaux corrigent les faux positifs de la concordance Phase 1 :</p>
+        <table class="tbl" style="width:100%">
+            <tr><th>Patch</th><th>Bug corrigé</th><th>Impact</th></tr>
+            <tr><td>P1</td><td><code>ong</code> sans word boundary</td><td>Mots contenant "ong" (strong, long) ne déclenchent plus "Volontariat"</td></tr>
+            <tr><td>P2</td><td><code>via</code> trop permissif</td><td>"via" comme préposition ne déclenche plus "VIE/VIA"</td></tr>
+            <tr><td>P3</td><td>freelance = gap emploi</td><td>Activité freelance/startup en cours ≠ trou de carrière</td></tr>
+            <tr><td>P4</td><td>Congé maternité inversé</td><td>"CDD remplacement congé maternité" ≠ congé du candidat</td></tr>
+            <tr><td>P5</td><td>internship dans langues</td><td>"internship in Hamburg" dans section langues ≠ formation</td></tr>
+            <tr><td>P6-P8</td><td>Détection COLUMN_MIX</td><td>CV multi-colonnes : diagnostic + cascade OCR/Claude</td></tr>
+            <tr><td>P9</td><td>Tag [EXTRAIT PAR...] polluant</td><td>Nettoyé avant concordance regex (ne pollue plus les 800 premiers chars)</td></tr>
+            <tr><td>P10</td><td>Prompt Claude PDF trop restrictif</td><td>Claude lit maintenant les CV ET les tests de personnalité</td></tr>
+            <tr><td>P11-P12</td><td>Langue OCR fixe</td><td>Détection auto fra/eng/fra+eng pour OCR Tesseract adaptatif</td></tr>
+            <tr><td>P13-P14</td><td>Verdict pré-analyse absent</td><td>Diagnostic extraction + verdict BON/DISCORDANCES dans readiness</td></tr>
+            <tr><td>P15-P17</td><td>Verdict non affiché</td><td>Verdict visible dans le tableau récap, le run et le rapport HTML</td></tr>
+        </table>
+
+        <h3>📥 Tableau Récap dans la Section Export</h3>
+        <p>Dans la section <strong>📥 Exporter la Pré-Analyse</strong> de l'onglet Profiler, un tableau Streamlit récapitule tous les CV avec :</p>
+        <div class="info-box" style="background:rgba(99,102,241,.08); border-color:rgba(99,102,241,.3); padding:20px; border-radius:12px; margin-bottom:25px;">
+            <p><strong>Ligne résumé :</strong> <code>Diagnostic pré-analyse : ✅ 15 bon(s) — 🔴 2 risqué(s) — 📐 3 CV graphique(s)</code></p>
+            <p style="margin-top:8px;"><strong>Colonnes du tableau :</strong></p>
+            <ul style="margin:5px 0 0 15px; line-height:1.8;">
+                <li>📄 <strong>CV</strong> — nom du fichier</li>
+                <li>🩺 <strong>Verdict</strong> — ✅ BON / 🟡 POSSIBLE / 🟠 MODÉRÉ / 🔴 RISQUÉ</li>
+                <li>🎯 <strong>Score</strong> — score de fiabilité Profiler (%)</li>
+                <li>📐 <strong>Format</strong> — détail du type de CV : standard, multi-colonnes (Canva/Figma), graphique (Illustrator/PowerPoint)</li>
+                <li>🌐 <strong>Langue</strong> — FR / EN / MIX</li>
+                <li>⚠️ <strong>Alertes</strong> — titre absent, contact manquant, OCR utilisé, etc.</li>
+            </ul>
+            <p style="margin-top:10px;"><strong>Alertes automatiques :</strong></p>
+            <ul style="margin:5px 0 0 15px; line-height:1.8;">
+                <li>🔴 Bannière rouge si des CV ont des discordances fortes</li>
+                <li>📐 Bannière bleue si des CV graphiques ont été détectés</li>
+            </ul>
+        </div>
+
+        <h3>👁️ Où Voir le Verdict</h3>
+        <div class="step-grid">
+            <div class="step-card">
+                <div class="step-num">1</div>
+                <h4>Pendant le Run</h4>
+                <p>Chaque CV analysé affiche : <code>📋 Fiabilité CV: 72% — ✅ BON POUR ANALYSE</code></p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">2</div>
+                <h4>Tableau Récap</h4>
+                <p>Expander "📊 Détail Compatibilité" : colonne 🩺 VERDICT + Layout + Langue + Alertes</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">3</div>
+                <h4>Alertes Streamlit</h4>
+                <p>Bannières 🔴/🟠/✅ automatiques si des CV posent problème</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">4</div>
+                <h4>Rapport HTML</h4>
+                <p>Le verdict est intégré dans chaque fiche candidat du rapport exportable</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">5</div>
+                <h4>Section 📥 Export</h4>
+                <p>Tableau récap complet avec format CV (graphique/standard), langue et alertes détaillées</p>
+            </div>
+        </div>
+
+        <h3>🌐 Détection de Langue</h3>
+        <p>V80 détecte automatiquement la langue du CV (FR, EN, MIX) en comptant les marqueurs linguistiques. L'OCR Tesseract s'adapte : <code>fra</code> pour les CV français, <code>eng</code> pour les CV anglais, <code>fra+eng</code> pour les bilingues. Cela améliore significativement la qualité d'extraction sur les CV internationaux.</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════ V80 RÉCONCILIATION ═══════════════════════ -->
+<div class="tab-pane" id="reconciliation">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico cy">🔄</div>
+            <div><h2>V80 — Réconciliation Concordance → Profiler</h2></div>
+        </div>
+
+        <div class="tip ok">
+            <span class="tip-i">🆕</span>
+            <div class="tip-c">
+                <h4>Nouveau en V80 — Rétro-correction automatique</h4>
+                <p>Quand la concordance CV ↔ Profiler est inférieure à 80%, V80 lance une boucle de correction automatique via LLM. Le Profiler corrige ses propres divergences en s'appuyant sur le texte brut du CV. Résultat : le score de concordance passe typiquement de ~48-60% à >90%.</p>
+            </div>
+        </div>
+
+        <h3>⚙️ Comment ça Fonctionne</h3>
+        <div class="steps">
+            <div class="step">
+                <div class="step-n">1</div>
+                <div class="step-c">
+                    <h4>Détection divergences</h4>
+                    <p>Le score de concordance est calculé (Phase 1 regex + Phase 2 LLM optionnel). Si score < 80% → la réconciliation se déclenche.</p>
+                    <div class="step-d">Seuil configurable via <code>V80_RECONCILIATION_THRESHOLD</code> (défaut : 80%).</div>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">2</div>
+                <div class="step-c">
+                    <h4>Prompt chirurgical</h4>
+                    <p>Un prompt Sonnet ciblé (~800 tokens in, ~500 tokens out, ~3-5 secondes) analyse les divergences détectées par rapport au CV brut.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-n">3</div>
+                <div class="step-c">
+                    <h4>Patches structurés</h4>
+                    <p>Le LLM produit des patches au format structuré : <code>SET</code> (remplacer), <code>APPEND</code> (ajouter), <code>REPLACE</code> (substituer), <code>DELETE</code> (supprimer) — appliqués sur le dictionnaire Profiler.</p>
+                    <div class="step-t">Raccourcis directs : hard_skills, langues, certifications, formations, résultats chiffrés.</div>
+                </div>
+            </div>
+            <div class="step imp">
+                <div class="step-n">4</div>
+                <div class="step-c">
+                    <h4>Recalcul et validation</h4>
+                    <p>Après application des patches, la concordance est recalculée. Les sous-pipelines identité/audit/psycho/compétences sont ré-exécutés pour cohérence complète du pipeline.</p>
+                    <div class="step-t">Architecture défensive : chaque patch dans son propre try/except. Un patch échoué n'impacte pas les autres.</div>
+                </div>
+            </div>
+        </div>
+
+        <h3>📊 Résultats Typiques</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">📉</div><h4>Avant réconciliation</h4><p>Score concordance : 48-60%. Divergences sur les hard skills, langues, certifications non détectées.</p></div>
+            <div class="cd"><div class="cd-i">📈</div><h4>Après réconciliation</h4><p>Score concordance : >90%. Les compétences manquantes sont ajoutées, les faux positifs corrigés.</p></div>
+            <div class="cd"><div class="cd-i">🏷️</div><h4>Badge HTML</h4><p>Badge + détail intégrés dans l'onglet Concordance du rapport. Score original → score final visible.</p></div>
+        </div>
+
+        <h3>🛡️ Kill Switch</h3>
+        <div class="tip wa">
+            <span class="tip-i">⚙️</span>
+            <div class="tip-c">
+                <h4>Contrôle total</h4>
+                <p>La réconciliation peut être désactivée ou son seuil ajusté. Si le score est déjà ≥ 80%, elle ne se déclenche pas (économie d'un appel API). Le coût additionnel est d'environ ~$0.01-0.02 par CV réconcilié (prompt court sur Sonnet).</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════ ANTI-HALLUCINATION ═══════════════════════ -->
+<div class="tab-pane" id="antihall">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico re">🛡️</div>
+            <div><h2>V80-AH — Anti-Hallucination</h2></div>
+        </div>
+
+        <div class="tip ok">
+            <span class="tip-i">🎯</span>
+            <div class="tip-c">
+                <h4>Pourquoi ?</h4>
+                <p>Les LLM peuvent inventer des compétences, surestimer des scores. Le V80-AH détecte et corrige <strong>avant</strong> le rapport final. Badge de Fidélité CV sur chaque rapport.</p>
+            </div>
+        </div>
+
+        <h3>🔧 Les 10 Patches</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🔍</div><h4>P1 — Hard Skills</h4><p>Vérification dans le texte brut. Skills hallucinées retirées.</p></div>
+            <div class="cd"><div class="cd-i">🌍</div><h4>P2 — Langues</h4><p>40+ langues, extraction CECRL. Langues manquées ajoutées.</p></div>
+            <div class="cd"><div class="cd-i">📜</div><h4>P3 — Certifications</h4><p>Vérification CV brut. Non retrouvées = signalées.</p></div>
+            <div class="cd"><div class="cd-i">🧠</div><h4>P4 — QE</h4><p>Calibration croisée NeuroProfiler + marqueurs émotionnels.</p></div>
+            <div class="cd"><div class="cd-i">📊</div><h4>P5 — Scores Extrêmes</h4><p>Recalibration apprentissage/plasticité si aberrant.</p></div>
+            <div class="cd"><div class="cd-i">👤</div><h4>P6 — Identité</h4><p>Nom + expérience croisés LLM vs NeuroProfiler.</p></div>
+            <div class="cd"><div class="cd-i">💼</div><h4>P7 — Métiers Suggérés</h4><p>Vérification : métiers basés sur skills hallucinées = avertissement.</p></div>
+            <div class="cd"><div class="cd-i">🎭</div><h4>P8 — Big Five Cross</h4><p>Divergences &gt;30pts LLM vs NeuroProfiler signalées.</p></div>
+            <div class="cd"><div class="cd-i">🟡</div><h4>P9 — DISC Cross</h4><p>Comparaison profil DISC dominant LLM vs Neuro.</p></div>
+            <div class="cd"><div class="cd-i">✅</div><h4>P10 — Score Fidélité</h4><p>Composite pondéré → badge 🟢🟡🟠🔴</p></div>
+        </div>
+
+        <h3>🏷️ Badge de Fidélité CV</h3>
+        <table class="tbl">
+            <thead><tr><th>Badge</th><th>Score</th><th>Interprétation</th><th>Action</th></tr></thead>
+            <tbody>
+                <tr><td>🟢 Haute</td><td>≥ 85%</td><td>Très cohérent avec le CV brut</td><td>Confiance élevée</td></tr>
+                <tr><td>🟡 Correcte</td><td>65-84%</td><td>Ajustements mineurs</td><td>Vérifier sections signalées</td></tr>
+                <tr><td>🟠 Modérée</td><td>50-64%</td><td>Plusieurs corrections</td><td>Relire attentivement</td></tr>
+                <tr><td>🔴 Faible</td><td>&lt; 50%</td><td>Divergences majeures</td><td>CV mal extrait ou atypique</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══════════════════════ EMPLOI & MARCHÉ ═══════════════════════ -->
+<div class="tab-pane" id="emploi">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico or">🌍</div>
+            <div><h2>France Travail, La Bonne Boîte & Métiers Prédictifs</h2></div>
+        </div>
+
+        <h3>🔍 Recherche Emploi — Mode CV Brut</h3>
+        <p>Sans Profiler. L'app détecte les codes ROME depuis le CV → filtres géo/contrat/expérience → résultats matchés.</p>
+
+        <h3>🧠 Recherche Emploi — Mode Profil Analysé</h3>
+        <p>Après le Profiler : matching sémantique avancé sur toutes les dimensions (40% compétences, 25% expérience, 20% secteur, 15% soft skills).</p>
+
+        <h3>🏢 La Bonne Boîte</h3>
+        <div class="tip ok">
+            <span class="tip-i">🎯</span>
+            <div class="tip-c">
+                <h4>C'est quoi ?</h4>
+                <p>Service France Travail qui <strong>prédit les entreprises qui recruteront prochainement</strong>, même sans offre publiée. Idéal candidatures spontanées.</p>
+            </div>
+        </div>
+        <p>Sélectionnez un code ROME + zone géo → liste d'entreprises avec score de recrutement (0-5 étoiles), secteur NAF, taille, coordonnées complètes.</p>
+
+        <h3>🔮 Métiers Prédictifs</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🎯</div><h4>Top 5 Actuels</h4><p>Métiers les plus adaptés au profil actuel avec score + justification.</p></div>
+            <div class="cd"><div class="cd-i">📅</div><h4>Horizon 2025-2027</h4><p>Métiers émergents + prérequis à développer.</p></div>
+            <div class="cd"><div class="cd-i">🔭</div><h4>Horizon 2028-2030</h4><p>Métiers de demain + transformation nécessaire.</p></div>
+            <div class="cd"><div class="cd-i">🤖</div><h4>IA-Augmentés</h4><p>Postes où l'IA amplifie les compétences du candidat.</p></div>
+        </div>
+
+        <h3>📍 Positionnement Marché</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🗺️</div><h4>Top 10 Régions</h4><p>Régions les plus porteuses pour le profil.</p></div>
+            <div class="cd"><div class="cd-i">🏆</div><h4>Top 10 Entreprises</h4><p>Entreprises compatibles : compétences, culture, géo.</p></div>
+            <div class="cd"><div class="cd-i">🎯</div><h4>Stratégie d'Approche</h4><p>Timing optimal, top 3 meilleure symbiose.</p></div>
+        </div>
+
+        <h3>🏢 Test 3 Entreprises</h3>
+        <p>Entrez 3 noms d'entreprises → matrice de symbiose sur 6 dimensions : Personnalité vs Culture, Valeurs, Management, Autonomie, Rythme, Reconnaissance (scores 40-95).</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════ COMPATIBILITÉ ═══════════════════════ -->
+<div class="tab-pane" id="equipe">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico in">👥</div>
+            <div><h2>Compatibilité Équipe & Top 10</h2></div>
+        </div>
+
+        <h3>🎛️ 3 Modes d'Analyse</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">⚡</div><h4>Mode Rapide</h4><p>2 candidats + 1 type de relation. Résultat en secondes.</p></div>
+            <div class="cd"><div class="cd-i">🔄</div><h4>Mode Exhaustif</h4><p>20 types de relations analysés entre 2 candidats.</p></div>
+            <div class="cd"><div class="cd-i">🎯</div><h4>Mode Avancé</h4><p>Multi-paires CV/relation configurables.</p></div>
+        </div>
+
+        <h3>🤝 20 Types de Relations</h3>
+        <div class="rg">
+            <div class="ri">👔 Direction → Manager</div>
+            <div class="ri">👨‍💼 Manager → Équipe</div>
+            <div class="ri">🤝 Collègues pairs</div>
+            <div class="ri">🔄 Manager transition</div>
+            <div class="ri">🎓 Mentor → Junior</div>
+            <div class="ri">📋 Chef projet → Équipe</div>
+            <div class="ri">🔬 Expert → Dev</div>
+            <div class="ri">🤝 Commercial ↔ Tech</div>
+            <div class="ri">👥 RH ↔ Manager</div>
+            <div class="ri">💰 Finance ↔ Ops</div>
+            <div class="ri">🎯 PO ↔ Tech Lead</div>
+            <div class="ri">🔁 Scrum Master</div>
+            <div class="ri">🏛️ DG ↔ CODIR</div>
+            <div class="ri">💻 CTO → Directeurs</div>
+            <div class="ri">🎪 Consultant Sr → Jr</div>
+            <div class="ri">⭐ Associé → Managers</div>
+            <div class="ri">🚀 Co-fondateurs</div>
+            <div class="ri">💼 Investisseur ↔ Fondateur</div>
+            <div class="ri">🔗 Client ↔ Prestataire</div>
+            <div class="ri">🎭 Binôme complémentaire</div>
+        </div>
+
+        <h3>📊 6 Dimensions de Compatibilité</h3>
+        <table class="tbl">
+            <thead><tr><th>Dimension</th><th>Analyse</th></tr></thead>
+            <tbody>
+                <tr><td><strong>🧩 MBTI</strong></td><td>Combinaison des types (ex: INTJ + ENFP)</td></tr>
+                <tr><td><strong>🎨 DISC</strong></td><td>Profils croisés avec logique optimisée</td></tr>
+                <tr><td><strong>🎯 Motivations</strong></td><td>Alignées, complémentaires ou divergentes</td></tr>
+                <tr><td><strong>👔 Management</strong></td><td>Style offert vs recherché</td></tr>
+                <tr><td><strong>⚡ Rythme</strong></td><td>Compatibilité intensité de travail</td></tr>
+                <tr><td><strong>💬 Communication</strong></td><td>Direct/indirect, formel/informel</td></tr>
+            </tbody>
+        </table>
+
+        <h3>🏆 Top 10 Meilleures Compatibilités</h3>
+        <p>Classement auto avec médailles 🥇🥈🥉 + scores colorés + verdict + scénario idéal. Inclus dans les rapports HTML.</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════ NEUROPROFILER ═══════════════════════ -->
+<div class="tab-pane" id="neuro">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico pu">🧬</div>
+            <div><h2>NeuroProfiler V7.3 — 38+ Dimensions Psychométriques</h2></div>
+        </div>
+
+        <div class="tip info">
+            <span class="tip-i">🔒</span>
+            <div class="tip-c">
+                <h4>Gating par Plan (V80)</h4>
+                <p><strong>Essentiel :</strong> Big Five/OCEAN + RIASEC + Portrait candidat. <strong>Pro :</strong> + Dark Triad + HPI/TDAH/DYS. <strong>Expert :</strong> + PANAS/DASS-21 + Stroop Cognitif + Synthèse RH Pro (batterie complète 38 dimensions).</p>
+            </div>
+        </div>
+
+        <div class="g2">
+            <div>
+                <h3>🧠 Profil Cognitif</h3>
+                <ul class="fl">
+                    <li>Potentiel Analytique (indicateur HPI)</li>
+                    <li>Dynamisme Cognitif (indicateur TDAH)</li>
+                    <li>Focus Spécialisé (indicateur TSA)</li>
+                    <li>Complexité Cognitive</li>
+                    <li>Learning Agility</li>
+                </ul>
+            </div>
+            <div>
+                <h3>🎭 Big Five (OCEAN)</h3>
+                <ul class="fl">
+                    <li>Ouverture / Curiosité</li>
+                    <li>Conscience / Rigueur</li>
+                    <li>Extraversion / Sociabilité</li>
+                    <li>Agréabilité / Empathie</li>
+                    <li>Stabilité Émotionnelle</li>
+                </ul>
+            </div>
+        </div>
+        <div class="g2">
+            <div>
+                <h3>🎯 RIASEC</h3>
+                <ul class="fl">
+                    <li>Réaliste / Investigateur / Artistique</li>
+                    <li>Social / Entreprenant / Conventionnel</li>
+                    <li>9 Priorités Professionnelles</li>
+                </ul>
+            </div>
+            <div>
+                <h3>🎨 DISC Optimisé</h3>
+                <ul class="fl">
+                    <li>D — Dominant (Rouge) : leadership</li>
+                    <li>I — Influent (Jaune) : communication</li>
+                    <li>S — Stable (Vert) : équipe, harmonie</li>
+                    <li>C — Consciencieux (Bleu) : analyse</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="tip da">
+            <span class="tip-i">⚠️</span>
+            <div class="tip-c">
+                <h4>Indicateurs HPI/TDAH/TSA : Usage Responsable</h4>
+                <p>Indicateurs <strong>exploratoires</strong> uniquement. PAS un diagnostic médical. <strong>JAMAIS</strong> un critère de sélection ou d'exclusion.</p>
+            </div>
+        </div>
+
+        <h3>📥 Tests Supportés</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">📋</div><h4>AssessFirst</h4><p>Shape, Drive, Brain — extraction complète.</p></div>
+            <div class="cd"><div class="cd-i">🎨</div><h4>DISC</h4><p>D/I/S/C — règles BLEU analytique / VERT coopératif.</p></div>
+            <div class="cd"><div class="cd-i">🧩</div><h4>MBTI</h4><p>16 types — mapping automatique.</p></div>
+            <div class="cd"><div class="cd-i">📊</div><h4>Big Five / MyPrint</h4><p>Scores OCEAN directs.</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════ AIDE DÉCISION V71 ═══════════════════════ -->
+<div class="tab-pane" id="decision">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico bl">⚡</div>
+            <div><h2>V71 — Aide à la Décision</h2></div>
+        </div>
+
+        <div class="tip ok">
+            <span class="tip-i">🎯</span>
+            <div class="tip-c">
+                <h4>Du descriptif au prescriptif</h4>
+                <p>Écran décisionnel lisible en 3 secondes, recommandations actionnables, sparring recruteur.</p>
+            </div>
+        </div>
+
+        <h3>⚡ Écran Décisionnel</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">📊</div><h4>Lisibilité Marché (/10)</h4><p>Facilité de lecture du profil par un recruteur standard. ≠ valeur du profil. 7 critères pondérés.</p></div>
+            <div class="cd"><div class="cd-i">🚦</div><h4>Bandeau Lecture Rapide</h4><p>3 indicateurs : cohérence ✔/⚠/🔴, focalisation ✔/⚠, risque sous-exploitation.</p></div>
+            <div class="cd"><div class="cd-i">💡</div><h4>Phrase Actionnable</h4><p>Une seule recommandation calibrée sur le profil.</p></div>
+        </div>
+
+        <h3>📊 3 Curseurs Simplifiés (Mode RH)</h3>
+        <table class="tbl">
+            <thead><tr><th>Curseur</th><th>Échelle</th><th>Mesure</th></tr></thead>
+            <tbody>
+                <tr><td><strong>🧠 Complexité</strong></td><td>Opérationnel ↔ Stratégique</td><td>Raisonnements complexes + HPI</td></tr>
+                <tr><td><strong>📏 Norme</strong></td><td>Conforme ↔ Atypique</td><td>Sigma, authenticité, flexibilité</td></tr>
+                <tr><td><strong>👥 Influence</strong></td><td>Support ↔ Leadership</td><td>Alpha, extraversion, Beta inverse</td></tr>
+            </tbody>
+        </table>
+
+        <h3>🔍 Angles Morts</h3>
+        <p>Ce que le profiler ne peut pas capter à partir du seul CV. Fiches standardisées : Indicateur → Score → Cause UX → Risque business → Recommandation → Niveau écart.</p>
+
+        <h3>📋 Maturité Managériale (/20)</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🔎</div><h4>Lucidité (/5)</h4><p>Capacité à nommer ses angles morts.</p></div>
+            <div class="cd"><div class="cd-i">🙏</div><h4>Humilité (/5)</h4><p>Reconnaître les limites, valoriser le collectif.</p></div>
+            <div class="cd"><div class="cd-i">💪</div><h4>Résilience (/5)</h4><p>Assumer les coûts et rebondir.</p></div>
+            <div class="cd"><div class="cd-i">🔮</div><h4>Vision (/5)</h4><p>Projection constructive à moyen terme.</p></div>
+        </div>
+
+        <h3>🎙️ Sparring Recruteur (12 Questions)</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🎯</div><h4>Bloc A — Cohérence</h4><p>Positionnement, lucidité, patterns toxiques.</p></div>
+            <div class="cd"><div class="cd-i">💎</div><h4>Bloc B — Valeur ajoutée</h4><p>Anticipation, positionnement en crise.</p></div>
+            <div class="cd"><div class="cd-i">⚠️</div><h4>Bloc C — Risques</h4><p>Angles morts, lignes rouges, prix personnel.</p></div>
+            <div class="cd"><div class="cd-i">🔮</div><h4>Bloc D — Projection</h4><p>Onboarding, KPI, contribution invisible à 12 mois.</p></div>
+        </div>
+
+        <h3>🏷️ 3 Niveaux d'Offre</h3>
+        <table class="tbl">
+            <thead><tr><th>Niveau</th><th>Quand</th><th>Cible</th></tr></thead>
+            <tbody>
+                <tr><td><span class="badge b-ok">⚡ EXPRESS</span></td><td>Lisibilité ≥7/10, profil focalisé</td><td>Tri rapide</td></tr>
+                <tr><td><span class="badge b-wa">🔍 AUGMENTÉ</span></td><td>Lisibilité 4.5-7/10, Sigma modéré</td><td>Profils complexes</td></tr>
+                <tr><td><span class="badge b-in">🎯 STRATÉGIQUE</span></td><td>Lisibilité &lt;4.5/10, atypique</td><td>Cadres dirigeants</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══════════════════════ PIPO ═══════════════════════ -->
+<div class="tab-pane" id="pipo">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico re">🛡️</div>
+            <div><h2>PIPO Detector — 5 Couches</h2></div>
+        </div>
+        <p>Détection des CV gonflés, mensongers ou générés par IA. <strong>Le PIPO ne dit pas "ce candidat ment"</strong> — il dit "voici les points à vérifier, et comment".</p>
+
+        <h3>🔍 Les 5 Couches</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🌫️</div><h4>L1 — Linguistique</h4><p>98 marqueurs de vocabulaire flou. Calibré par expérience.</p></div>
+            <div class="cd"><div class="cd-i">📅</div><h4>L2 — Chronologique</h4><p>Gaps, chevauchements, inflation temporelle, dates impossibles.</p></div>
+            <div class="cd"><div class="cd-i">📊</div><h4>L3 — Sur-dimensionnement</h4><p>Budget incohérent, titre C-level sans vocabulaire stratégique.</p></div>
+            <div class="cd"><div class="cd-i">🤖</div><h4>L4 — IA Renforcée</h4><p>182+ marqueurs ChatGPT, homogénéité de style, absence d'idiolect.</p></div>
+            <div class="cd"><div class="cd-i">💬</div><h4>L5 — Questions Recruteur</h4><p>Chaque alerte → question d'entretien ciblée + méthode vérification.</p></div>
+        </div>
+
+        <h3>🚦 Niveaux de Vigilance</h3>
+        <table class="tbl">
+            <thead><tr><th>Niveau</th><th>Score</th><th>Action</th></tr></thead>
+            <tbody>
+                <tr><td><span class="badge b-ok">🟢 RAS</span></td><td>&lt; 5</td><td>Procéder normalement</td></tr>
+                <tr><td><span class="badge b-in">🟡 À vérifier</span></td><td>5-14</td><td>Questions ciblées en entretien</td></tr>
+                <tr><td><span class="badge b-wa">🟠 Vigilance</span></td><td>15-29</td><td>Vérifier diplômes + références</td></tr>
+                <tr><td><span class="badge b-cr">🔴 Alerte</span></td><td>≥ 30</td><td>Vérification complète obligatoire</td></tr>
+            </tbody>
+        </table>
+
+        <h3>⚖️ Base Juridique</h3>
+        <p><strong>Art. L1221-6 :</strong> Le candidat est "tenu de répondre de bonne foi". Présenter son CV "sous un jour flatteur" n'est PAS frauduleux. Seul mensonge DÉCISIF + incompétence PROUVÉE = licenciement.</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════ ML & V75 ═══════════════════════ -->
+<div class="tab-pane" id="ml">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico gr">🤖</div>
+            <div><h2>V80 — ML Supervisé, Croisements 2D/3D/4D, SIRENE, Industriel</h2></div>
+        </div>
+
+        <h3>🤖 PipoMLScorer</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">🌳</div><h4>RandomForest (200 arbres)</h4><p>Scoring ensemble : 60% règles + 40% ML. max_depth=12. Cross-validation 5-fold avec MAE.</p></div>
+            <div class="cd"><div class="cd-i">📊</div><h4>30+ Features + 5 dérivées</h4><p>Métriques V80 + features croisées. Feature importance + explainability humaine.</p></div>
+            <div class="cd"><div class="cd-i">🔍</div><h4>IsolationForest</h4><p>Détection outliers (5% contamination). Auto-calibration seuils par percentiles (P75/P85/P92/P97).</p></div>
+            <div class="cd"><div class="cd-i">💾</div><h4>Save/Load & Model Card</h4><p>Export modèle pickle. Model card intégrée pour transparence et audit. Fallback graceful si sklearn absent.</p></div>
+        </div>
+
+        <h3>🔗 Croisements 4D</h3>
+        <table class="tbl">
+            <thead><tr><th>#</th><th>Dimensions</th><th>Détecte</th></tr></thead>
+            <tbody>
+                <tr><td>4D #1</td><td>Secteur × Génération × Géo × PIPO</td><td>Patterns sectoriels suspects</td></tr>
+                <tr><td>4D #2</td><td>Géo × Secteur × AI × Entreprises</td><td>CV fabriqué de A à Z</td></tr>
+                <tr><td>4D #3</td><td>Niveau × Secteur × SIRENE × PIPO</td><td>Parcours senior fabriqué</td></tr>
+                <tr><td>4D #4</td><td>HPI × Génération × Style × Secteur</td><td>CV rédigé par un tiers</td></tr>
+                <tr><td>4D #5</td><td>Géo × Génération × XP × Secteur</td><td>Consultant permanent suspect</td></tr>
+            </tbody>
+        </table>
+
+        <h3>🔗 Croisements 3D</h3>
+        <table class="tbl">
+            <thead><tr><th>#</th><th>Dimensions</th><th>Détecte</th></tr></thead>
+            <tbody>
+                <tr><td>3D #1</td><td>Secteur × Génération × PIPO</td><td>Junior tech + PIPO = suspect ×3</td></tr>
+                <tr><td>3D #2</td><td>Géo × Secteur × Style</td><td>Québécois startup + anglo = normal ×2</td></tr>
+                <tr><td>3D #3</td><td>Neuro × Secteur × Niveau</td><td>HPI dirigeant R&D = archi-normal</td></tr>
+            </tbody>
+        </table>
+
+        <h3>🔗 Croisements 2D (8 axes)</h3>
+        <p>8 croisements double-axe incluant : Parcours × Génération, Géo-Culturel × Style, Neuroatypique × Fonction, et 5 autres combinaisons calibrées. Ces croisements atténuent les faux positifs en contextualisant les scores PIPO selon les paramètres du candidat.</p>
+
+        <h3>🏢 API SIRENE / INSEE</h3>
+        <p>Vérification automatique : existence SIREN, état (active/cessée), cohérence NAF + effectifs vs management revendiqué.</p>
+
+        <h3>🏭 Compétences Industrielles (200+)</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">⚡</div><h4>Automation & SCADA</h4><p>SCADA, DCS, PLC, Siemens, Modbus, MES...</p></div>
+            <div class="cd"><div class="cd-i">🔧</div><h4>Maintenance</h4><p>GMAO, AMDEC, TPM, Lean, Six Sigma, PDCA...</p></div>
+            <div class="cd"><div class="cd-i">❄️</div><h4>HVAC & Énergie</h4><p>CVC, PAC, RE2020, chaudières, biomasse...</p></div>
+            <div class="cd"><div class="cd-i">📜</div><h4>Normes</h4><p>ISO, ATEX, ICPE, Seveso, HACCP, IFS...</p></div>
+        </div>
+
+        <h3>🌍 Profils Géo-Culturels</h3>
+        <table class="tbl">
+            <thead><tr><th>Profil</th><th>Ajustement</th></tr></thead>
+            <tbody>
+                <tr><td>🇨🇦 Québec</td><td>Tolérance anglicismes +50%</td></tr>
+                <tr><td>🇲🇦 Afrique du Nord</td><td>Bi/trilinguisme attendu</td></tr>
+                <tr><td>🇨🇭 Suisse</td><td>Formalisme élevé, multi-langues</td></tr>
+                <tr><td>🇧🇪 Belgique</td><td>Bilinguisme FR/NL attendu</td></tr>
+                <tr><td>🌍 Afrique subsaharienne</td><td>Formalisme +8, parcours internationaux</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══════════════════════ EXPORTS ═══════════════════════ -->
+<div class="tab-pane" id="exports">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico pk">📥</div>
+            <div><h2>Exports HTML</h2></div>
+        </div>
+
+        <h3>📊 Boutons d'Export</h3>
+        <table class="tbl">
+            <thead><tr><th>Onglet</th><th>Bouton</th><th>Destinataire</th><th>Contenu</th></tr></thead>
+            <tbody>
+                <tr><td>Standard</td><td><span class="badge b-in">Recruteur</span></td><td>RH</td><td>Analyse complète + alertes</td></tr>
+                <tr><td>Standard</td><td><span class="badge b-ok">Candidat</span></td><td>Candidat</td><td>Version sans infos sensibles</td></tr>
+                <tr><td>Profiler</td><td><span class="badge b-in">Recruteur</span></td><td>RH</td><td>Profil psychométrique complet</td></tr>
+                <tr><td>Profiler</td><td><span class="badge b-ok">Candidat</span></td><td>Candidat</td><td>Profil adapté</td></tr>
+                <tr><td>Profiler</td><td><span class="badge b-su">Pré-Analyse</span></td><td>RH</td><td>Fiches candidats + synthèse</td></tr>
+                <tr><td>Profiler</td><td><span class="badge b-wa">Compatibilité</span></td><td>RH</td><td>Matrice + Top 10</td></tr>
+                <tr><td>France Travail</td><td><span class="badge b-ok">Offres</span></td><td>Tous</td><td>Offres matchées</td></tr>
+                <tr><td>Bonne Boîte</td><td><span class="badge b-ok">Entreprises</span></td><td>Tous</td><td>Fiches entreprises</td></tr>
+                <tr><td>Standard</td><td><span class="badge b-pu">Analyse 360° FdP</span></td><td>RH</td><td>🆕 Diagnostic complet fiche de poste avec score et recommandations</td></tr>
+                <tr><td>Standard</td><td><span class="badge b-cr">Anti-Fraude PDF</span></td><td>RH</td><td>🆕 V80 : Détection texte blanc, micro-polices, mots-clés ATS cachés</td></tr>
+                <tr><td>Standard</td><td><span class="badge b-wa">Score Authenticité</span></td><td>RH</td><td>🆕 V80 : Score 0-100 avec 5 composantes (similarité, IA, ghost skills, inflation, fraude PDF)</td></tr>
+            </tbody>
+        </table>
+
+        <h3>🔒 Protections Anti-Copie</h3>
+        <ul class="fl">
+            <li>Watermarks uniques (NP68-XXXX-HASH)</li>
+            <li>5 variantes de termes par dimension</li>
+            <li>Codes profils dynamiques</li>
+            <li>Filigrane invisible à l'impression</li>
+            <li>🆕 V80 : Watermarks invisibles dispersés dans le HTML</li>
+            <li>🆕 V80 : Texte fragmenté en spans avec contenu invisible intercalé</li>
+            <li>🆕 V80 : Anti-rétro-ingénierie des rapports candidats</li>
+            <li>🆕 V80 : Rapports HTML brandés avec logo et couleurs société</li>
+            <li>🆕 V80 : Score Anti-Fraude PDF intégré dans chaque rapport</li>
+            <li>🆕 V80 : Score Authenticité CV avec diagnostic 5 axes</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ═══════════════════════ ERREURS ═══════════════════════ -->
+<div class="tab-pane" id="erreurs">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico re">⚠️</div>
+            <div><h2>Messages d'Erreur & Solutions</h2></div>
+        </div>
+
+        <h3>🔴 Onglet Standard</h3>
+        <div class="err">
+            <h4>❌ FICHE DE POSTE MANQUANTE</h4>
+            <p>Vous avez cliqué "Analyser" sans fiche de poste.</p>
+            <div class="sol"><strong>✅</strong> Chargez une fiche dans la zone HAUT GAUCHE.</div>
+        </div>
+        <div class="err">
+            <h4>❌ MÉTIER NON SÉLECTIONNÉ</h4>
+            <p>Pas de métier détecté ou sélectionné.</p>
+            <div class="sol"><strong>✅</strong> Chargez une fiche (détection auto) ou sélectionnez manuellement (969 métiers).</div>
+        </div>
+        <div class="err">
+            <h4>❌ AUCUN CV CHARGÉ</h4>
+            <div class="sol"><strong>✅</strong> Chargez au moins 1 CV dans la zone HAUT DROITE.</div>
+        </div>
+
+        <h3>🔴 Onglet Profiler</h3>
+        <div class="err">
+            <h4>❌ AUCUN CV SÉLECTIONNÉ</h4>
+            <div class="sol"><strong>✅</strong> Cochez au moins 1 CV. Utilisez "Tout sélectionner".</div>
+        </div>
+
+        <h3>🔴 France Travail</h3>
+        <div class="err">
+            <h4>❌ ERREUR CONNEXION API</h4>
+            <div class="sol"><strong>✅</strong> Vérifiez votre connexion. Le token se renouvelle automatiquement. Réessayez.</div>
+        </div>
+        <div class="err">
+            <h4>❌ AUCUN RÉSULTAT</h4>
+            <div class="sol"><strong>✅</strong> Élargissez la zone géo, simplifiez les mots-clés, essayez un code ROME plus générique.</div>
+        </div>
+
+        <h3>🟡 Avertissements (non bloquants)</h3>
+        <table class="tbl">
+            <thead><tr><th>Message</th><th>Signification</th><th>Action</th></tr></thead>
+            <tbody>
+                <tr><td>⚠️ Texte trop court</td><td>PDF probablement scanné</td><td>Utilisez un PDF texte</td></tr>
+                <tr><td>⚠️ CVs &gt;25000 car.</td><td>CVs longs tronqués</td><td>Normal, analyse correcte</td></tr>
+                <tr><td>⚠️ Sans test, ~65%</td><td>Pas de test associé</td><td>Ajoutez des tests</td></tr>
+                <tr><td>⚠️ OCR activé</td><td>PDF image détecté</td><td>Patientez, traitement plus long</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══════════════════════ LEGAL ═══════════════════════ -->
+<div class="tab-pane" id="legal">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico gr">⚖️</div>
+            <div><h2>RGPD & AI Act</h2></div>
+        </div>
+
+        <h3>📜 Code du Travail</h3>
+        <p><strong>Art. L1221-6 :</strong> Informations "lien direct et nécessaire" avec l'emploi. Candidat tenu de bonne foi.</p>
+        <p><strong>Art. L1221-9 :</strong> Candidat informé préalablement des méthodes de recrutement.</p>
+
+        <h3>🔒 RGPD</h3>
+        <div class="cg">
+            <div class="cd"><div class="cd-i">📋</div><h4>Base légale</h4><p>Intérêt légitime (Art. 6.1.f), PAS consentement.</p></div>
+            <div class="cd"><div class="cd-i">⏰</div><h4>Conservation</h4><p>2 ans max pour CV non retenus (CNIL 2023).</p></div>
+            <div class="cd"><div class="cd-i">👤</div><h4>Droits candidat</h4><p>Accès, rectification, suppression, explication.</p></div>
+            <div class="cd"><div class="cd-i">🤖</div><h4>Art. 22 RGPD</h4><p>Aucune décision automatisée. Recruteur = dernier mot.</p></div>
+        </div>
+
+        <h3>🇪🇺 EU AI Act</h3>
+        <div class="step warn" style="margin: 20px 0;">
+            <div class="step-n">⚠️</div>
+            <div class="step-c">
+                <h4>Classification : HIGH-RISK (Annexe III, 4a)</h4>
+                <p>Systèmes IA de recrutement. Deadline : 2 août 2026.</p>
+            </div>
+        </div>
+
+        <p><strong>✅ Respecté :</strong> Supervision humaine, transparence, documentation technique (54 000+ lignes).</p>
+        <p><strong>🔄 En cours :</strong> Audit biais/non-discrimination, AIPD, Marquage CE + inscription EU.</p>
+
+        <h3>🚫 Pratiques Interdites (depuis fév. 2025)</h3>
+        <table class="tbl">
+            <thead><tr><th>Pratique</th><th>Statut</th></tr></thead>
+            <tbody>
+                <tr><td>Reconnaissance d'émotions</td><td><span class="badge b-ok">✅ NON CONCERNÉ — Texte uniquement</span></td></tr>
+                <tr><td>Catégorisation biométrique</td><td><span class="badge b-ok">✅ NON CONCERNÉ — Pas de biométrie</span></td></tr>
+                <tr><td>Scoring social</td><td><span class="badge b-ok">✅ NON CONCERNÉ — Scoring pro</span></td></tr>
+            </tbody>
+        </table>
+
+        <h3>📊 Limites Connues</h3>
+        <div class="steps">
+            <div class="step"><div class="step-n">1</div><div class="step-c"><h4>Ne détecte pas les mensonges factuels</h4><p>PIPO = signaux de risque, pas preuve.</p></div></div>
+            <div class="step"><div class="step-n">2</div><div class="step-c"><h4>Ne remplace pas l'entretien</h4><p>Premier filtre lexical uniquement.</p></div></div>
+            <div class="step"><div class="step-n">3</div><div class="step-c"><h4>Sensible au format</h4><p>PDF scan &lt; PDF texte. OCR disponible mais imparfait.</p></div></div>
+            <div class="step"><div class="step-n">4</div><div class="step-c"><h4>Biais longueur/vocabulaire</h4><p>CV long et bien rédigé → score plus haut. Calibration atténue mais n'élimine pas.</p></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════ FAQ ═══════════════════════ -->
+<div class="tab-pane" id="faq">
+    <div class="sec">
+        <div class="sec-head">
+            <div class="sec-ico cy">❓</div>
+            <div><h2>FAQ</h2></div>
+        </div>
+
+        <div class="acc"><div class="acc-h">Combien de CVs/tests simultanément ?</div><div class="acc-b"><p>150 CVs + 150 tests par session.</p></div></div>
+        <div class="acc"><div class="acc-h">Formats acceptés ?</div><div class="acc-b"><p>PDF, DOCX, DOC, TXT, ODT. PDF texte recommandé. OCR PyMuPDF pour scans.</p></div></div>
+        <div class="acc"><div class="acc-h">DISC BLEU vs VERT ?</div><div class="acc-b"><p>BLEU = analytique/méthodique (process, documentation). VERT = stable/coopératif (équipe, harmonie). Évite 85% des confusions.</p></div></div>
+        <div class="acc"><div class="acc-h">France Travail : comment ça marche ?</div><div class="acc-b"><p>API officielle. Mode CV Brut (codes ROME auto) ou Profil Analysé (matching sémantique avancé).</p></div></div>
+        <div class="acc"><div class="acc-h">La Bonne Boîte ?</div><div class="acc-b"><p>Prédit les entreprises qui recruteront dans les 6 mois, même sans offre. Signaux faibles : croissance, turnover.</p></div></div>
+        <div class="acc"><div class="acc-h">Baseline Big Five 25-30% ?</div><div class="acc-b"><p>Personne n'a 0% d'extraversion. Les baselines reflètent mieux la réalité et sont cohérentes avec les tests standardisés.</p></div></div>
+        <div class="acc"><div class="acc-h">Le Profiler remplace-t-il l'entretien ?</div><div class="acc-b"><p><strong>Non.</strong> Aide à la décision uniquement. Le Sparring V71 fournit 12 questions calibrées pour l'entretien.</p></div></div>
+        <div class="acc"><div class="acc-h">V71 — Lisibilité Marché ?</div><div class="acc-b"><p>Score /10 de lecture rapide du profil. PAS la valeur. Un T-shaped a une lisibilité basse mais une valeur haute.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Modules sélectifs ?</div><div class="acc-b"><p>6 checkboxes. Marché et Portrait nécessitent Profiler IA. Minimum : NeuroProfiler OU Profiler IA doit être coché. L'accès dépend du plan : Essentiel = 6 modules, Pro = 9, Expert = 16.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Timer rouge ?</div><div class="acc-b"><p>Analyse en cours (MM:SS temps réel). Passe en vert ✅ à la fin avec temps total et moyenne/CV.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — NeuroProfiler seul sans API ?</div><div class="acc-b"><p>Oui. Décochez tout sauf NeuroProfiler. ~2s/CV, local, Big Five, RIASEC, PIPO. Pas de profiler IA ni marché.</p></div></div>
+        <div class="acc"><div class="acc-h">V80-AH — Anti-Hallucination ?</div><div class="acc-b"><p>10 patches de validation LLM vs CV brut. Score fidélité pondéré : 🟢≥85% 🟡65-84% 🟠50-64% 🔴&lt;50%.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Concordance hybride ?</div><div class="acc-b"><p>Phase 1 regex (13 sections, 10 catégories, ~2s) avec filtres contextuels V80-FIX (congé maternité, freelance, via/ong, internship). Phase 2 LLM optionnel (audit sémantique, ~8s). Extraction dates unifiée 50+ formats FR/EN. 10 faux positifs éliminés sur le corpus de test.</p></div></div>
+                <div class="acc"><div class="acc-h">V80 — Pré-Analyse : à quoi ça sert ?</div><div class="acc-b"><p>Avant de lancer le Profiler, V80 analyse le CV brut pour détecter les problèmes d'extraction (colonnes mélangées, texte illisible, dates absentes). Un tableau récapitulatif dans la section 📥 Export affiche le verdict (✅ BON / 🟡 POSSIBLE / 🟠 MODÉRÉ / 🔴 RISQUÉ), le type de format détecté (standard, Canva, Illustrator...) et les alertes détaillées par CV.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Que faire si un CV est 🔴 RISQUÉ ?</div><div class="acc-b"><p>Demandez au candidat un CV au format Word ou PDF texte. Les CV créés avec Photoshop/Illustrator (texte aplati) ou les CV très graphiques multi-colonnes posent problème. Si Tesseract est installé, l'OCR peut récupérer le contenu. Sinon, le fallback Claude PDF Direct tente de lire le document.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — COLUMN_MIX c'est quoi ?</div><div class="acc-b"><p>Les CV Canva/Figma/Zety à 2-3 colonnes. pdfplumber extrait le texte mais mélange les colonnes (la section Expérience et la section Compétences se retrouvent entrelacées). V80 détecte ce cas et bascule sur OCR ou Claude PDF Direct pour un meilleur ordre de lecture.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Pourquoi "congé maternité" était un faux positif ?</div><div class="acc-b"><p>Un CV mentionnant "CDD remplacement congé maternité" déclenchait le détecteur de trous. Mais c'est le congé de la personne remplacée, pas du candidat. V80-FIX vérifie le contexte autour du match (remplacement, CDD, intérim) et filtre les faux positifs.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Analyse 360° de la Fiche de Poste ?</div><div class="acc-b"><p>Dès le chargement du fichier, Claude analyse la fiche en profondeur : détection du type de document (FdP vs CV), score qualité /100, 7 axes d'analyse (informations, missions, profil, rémunération, process, attractivité, inclusivité), forces/faiblesses, recommandations. Export HTML avec branding. Cache protégé par hash MD5.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Executive Summary ?</div><div class="acc-b"><p>Vue « 1 page décision » pour DRH pressé. Score global unique + catégorisation PRÊT/À SURVEILLER/À RISQUE + 3 signaux clés + phrase décisionnelle. Affiché en premier dans la synthèse RH.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Portfolio Dashboard ?</div><div class="acc-b"><p>Agrégation multi-CV : tableau catégorisé avec médailles, métriques globales (moyenne, écart-type, répartition), comparaison côte à côte. Préparation logique B2B/SaaS.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Dual Extraction ?</div><div class="acc-b"><p>Chaque PDF est traité en parallèle par extraction texte (pdfplumber/pypdf) ET OCR (fitz/tesseract). Un diagnostic qualité compare les deux résultats et sélectionne automatiquement le meilleur. Détecte : CHARABIA, FRACTURED, COLUMN_MIX, CV scannés.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Watermarks invisibles ?</div><div class="acc-b"><p>Les rapports HTML candidats contiennent des watermarks invisibles et du texte fragmenté en spans avec contenu invisible intercalé. Empêche le copier-coller brut pour réutilisation frauduleuse. Invisible à l'écran.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Portrait Standard intégré ?</div><div class="acc-b"><p>Le Portrait Profiler est désormais intégré directement dans le rapport HTML de l'onglet Standard. Plus besoin de basculer sur le Profiler. Activé automatiquement si le module Portrait LLM est coché.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Analyser la FdP seule ?</div><div class="acc-b"><p>Oui, V80 permet d'analyser uniquement la fiche de poste sans charger de CV. Utile pour valider la qualité avant publication.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — C'est quoi le BYOK ?</div><div class="acc-b"><p>Bring Your Own Key. Vous créez un compte sur console.anthropic.com, générez une clé API, et la collez dans la sidebar. C'est vous qui payez directement Anthropic. TDJ Solutions n'a aucun accès à votre consommation.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Combien coûte l'API par CV ?</div><div class="acc-b"><p>Variable selon le plan : Essentiel $0.35→0.80 (6 modules), Pro $0.50→0.90 (9 modules), Expert $0.90→1.60 (16 modules). Le NeuroProfiler seul est gratuit (100% local). Sans clé API, seul le mode regex fonctionne (3 000+ marqueurs, 0€).</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Comment fonctionne le test de charge ?</div><div class="acc-b"><p>Bouton 🩺 dans la sidebar. Envoie "Réponds OK" (5 tokens) à 5 modèles : Haiku 4.5, Sonnet 4.5, Sonnet 4.6, Opus 4.5, Opus 4.6. Affiche latence + état (🟢/🟡/🟠/🔴). Coût ~$0.004. Propose des fallbacks si un modèle est surchargé.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Score Authenticité CV, ça remplace le PIPO Detector ?</div><div class="acc-b"><p>Non, c'est complémentaire. PIPO détecte le langage flou et les incohérences (5 couches, 182+ marqueurs). Le Score Authenticité détecte le <strong>sur-tailoring IA</strong> : CV copié-collé depuis la JD, buzzwords ChatGPT, ghost skills, fraude PDF. Les deux scores sont indépendants.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Anti-fraude PDF détecte quoi exactement ?</div><div class="acc-b"><p>Texte blanc/invisible (rgb 255,255,255), micro-polices 1-2pt, mots-clés ATS cachés hors zone visible. Ce sont des techniques utilisées pour tromper les ATS automatiques. Le score fraude est intégré dans le Score Authenticité global.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Différence entre les 3 forfaits ?</div><div class="acc-b"><p>Essentiel (99€/mois) = analyse CV Standard via Sonnet 4.6, Big Five/RIASEC, contrôles qualité, portrait candidat. Pro (299€/mois) = + anti-fraude PDF, authenticité, Profiler Prédictif IA, concordance, Dark Triad, HPI/TDAH/DYS, rapport individuel, Opus 4.5. Expert (799€/mois) = tout illimité + Portrait LLM, PANAS/DASS/Stroop, §5/§6/§7, marché, compatibilité, portfolio ∞, executive summary, white-label, SIRENE, support dédié 24/7.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — 5 tentatives de retry, c'est pas trop ?</div><div class="acc-b"><p>Non. Les surcharges Anthropic (erreur 529) sont fréquentes aux heures de pointe. 5 tentatives avec backoff exponentiel (10s→20s→40s→70s→80s = 220s max) permettent de passer la plupart des pics sans échec. Le test de charge en sidebar vous prévient avant de lancer.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Authentification multi-tenant ?</div><div class="acc-b"><p>Page de connexion avec sélection de profil et mot de passe hashé bcrypt. Chaque utilisateur a un plan (Essentiel/Pro/Expert), un tenant_id unique et un rôle (user/admin). Le panel admin permet de créer, modifier et supprimer des comptes. Limites par plan : 20 comptes Essentiel, 40 Pro, 50 Expert.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — Réconciliation concordance, ça change quoi ?</div><div class="acc-b"><p>Quand le score concordance CV ↔ Profiler est &lt; 80%, un appel LLM chirurgical (~3-5s, ~$0.01) détecte et corrige les divergences. Le Profiler est patchté automatiquement (hard skills, langues, certifications manquantes). Le score passe typiquement de ~48% à &gt;90%. Kill switch configurable.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — NeuroProfiler : quels tests par plan ?</div><div class="acc-b"><p>Essentiel : Big Five/OCEAN + RIASEC + Portrait candidat. Pro : + Dark Triad + HPI/TDAH/DYS. Expert : + PANAS/DASS-21 + Stroop Cognitif + Synthèse RH Pro. Soit 38 dimensions psychométriques au total pour Expert.</p></div></div>
+        <div class="acc"><div class="acc-h">V80 — 54 000 lignes, c'est pas un peu beaucoup ?</div><div class="acc-b"><p>Oui. C'est l'intégralité du moteur en un seul fichier Python : NeuroProfiler (3 000+ marqueurs, 38 dimensions), Profiler IA (7 sections Claude), ML supervisé (RandomForest 200 arbres), anti-fraude (5 couches + fraude PDF), concordance hybride (regex + LLM + réconciliation), marché (France Travail + Adzuna + La Bonne Boîte), multi-tenant auth, feature gating, 16 types de rapports HTML. Architecture monolithique volontaire pour faciliter le déploiement Streamlit Cloud.</p></div></div>
+        <div class="acc"><div class="acc-h">V75 — PipoMLScorer ?</div><div class="acc-b"><p>RandomForest 200 arbres. 60% règles + 40% ML. IsolationForest pour outliers. Fallback si sklearn absent.</p></div></div>
+        <div class="acc"><div class="acc-h">V75 — SIRENE ?</div><div class="acc-b"><p>API INSEE : existence SIREN, état actif/cessé, NAF vs profil, effectifs vs management revendiqué.</p></div></div>
+        <div class="acc"><div class="acc-h">RGPD conforme ?</div><div class="acc-b"><p>Oui. Aucun stockage. Tout effacé à la fermeture. Aide à la décision avec supervision humaine.</p></div></div>
+        <div class="acc"><div class="acc-h">AI Act conforme ?</div><div class="acc-b"><p>Oui. High-risk mais respecte : supervision humaine, transparence, documentation technique.</p></div></div>
+        <div class="acc"><div class="acc-h">Indicateurs HPI/TDAH/TSA pour sélection ?</div><div class="acc-b"><p><strong>Non.</strong> Exploratoires uniquement. PAS un diagnostic. JAMAIS un critère de sélection.</p></div></div>
+        <div class="acc"><div class="acc-h">Fiabilité des analyses ?</div><div class="acc-b"><p>MBTI, DISC, Big Five, RIASEC reconnus. ~65% sans test, 85-90% avec test. Validation terrain.</p></div></div>
+        <div class="acc"><div class="acc-h">Que doit faire mon entreprise ?</div><div class="acc-b"><p>Mentionner l'IA dans la politique recrutement, mettre à jour le registre des traitements, informer les candidats, former les utilisateurs RH aux limites.</p></div></div>
+    </div>
+</div>
+
+</main>
+
+<footer class="footer">
+    <div class="footer-logo">🧠</div>
+    <p><strong>AI Recruteur Pro V80-Full</strong> — Notice Interactive (build fév. 2026)</p>
+    <p style="opacity:.6; margin-top:8px;">© 2024-2026 · TDJ Solutions · Propulsé par Claude AI (Anthropic) · Modèle BYOK · 54 000+ lignes · 3 000+ marqueurs</p>
+    <p style="margin-top:15px; color: var(--green);"><strong>Conçu par Thierry Djebouri</strong></p>
+</footer>
+
+<!-- TAB NAVIGATION BADGE -->
+<div class="tab-count" id="tabCounter" title="Cliquez pour voir tous les onglets">
+    📑 1 / 22
+</div>
+
+<script>
+    // Tab switching
+    const btns = document.querySelectorAll('.tab-btn');
+    const panes = document.querySelectorAll('.tab-pane');
+    const counter = document.getElementById('tabCounter');
+    const tabIds = [...btns].map(b => b.dataset.tab);
+
+    btns.forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+            btns.forEach(b => b.classList.remove('active'));
+            panes.forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(btn.dataset.tab).classList.add('active');
+            counter.textContent = `📑 ${i + 1} / ${btns.length}`;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+
+    // Counter click → cycle tabs
+    counter.addEventListener('click', () => {
+        const current = document.querySelector('.tab-btn.active');
+        const idx = [...btns].indexOf(current);
+        const next = (idx + 1) % btns.length;
+        btns[next].click();
+    });
+
+    // Accordions
+    document.querySelectorAll('.acc-h').forEach(h => {
+        h.addEventListener('click', () => h.parentElement.classList.toggle('open'));
+    });
+</script>
+</body>
+</html>
