@@ -16781,7 +16781,9 @@ JSON UNIQUEMENT (pas de markdown):
         probas['MATURITE'] = round(min(100, maturite_final), 1)
         
         # Profil dominant
-        profil_dominant = max(['HPI', 'TDAH'], key=lambda p: probas[p])
+        # Seuils identiques à ceux de la comorbidité : en dessous, aucune étiquette
+        _indices_marques = [p for p, seuil in (('HPI', 30), ('TDAH', 20)) if probas[p] >= seuil]
+        profil_dominant = max(_indices_marques, key=lambda p: probas[p]) if _indices_marques else 'Aucun indice marqué'
         
         # Détection comorbidité HPI+TDAH
         comorbidite = None
@@ -18028,7 +18030,7 @@ def calculate_matching_percentages(cv_text, job_requirements=None):
 # Modèle BYOK: Le CLIENT paie sa propre clé API Anthropic directement.
 # Le logiciel est gratuit : seul l'usage de l'API est payé par l'utilisateur à Anthropic.
 # Le client crée son compte Anthropic, génère sa clé, la colle dans la sidebar.
-# Anthropic facture le client. TDJ facture le forfait SaaS.
+# Anthropic facture l'utilisateur. Le logiciel est gratuit.
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # --- V8: PLAN FEATURES — Matrice d'accès par tier ---
@@ -44169,8 +44171,6 @@ with st.sidebar:
         _portfolio = 'illimité' if _plan_info.get('portfolio_max', 0) >= 999 else str(_plan_info.get('portfolio_max', 0))
         _model_raw = _plan_info.get('model_standard') or 'N/A'
         _model_label = _model_raw.replace('claude-', '').split('-2')[0].title()
-        _support_map = {'email': '📧 Email (48h)', 'email_chat': '💬 Email + Chat', 'dedie': '👑 Dédié 24/7'}
-        _support_label = _support_map.get(_plan_info.get('support_level', ''), _plan_info.get('support_level', ''))
         
         _limits_html = f"""
         <div style="background:{_badge_bg}; border:1px solid {_badge_color}33; border-radius:8px; padding:10px; margin-bottom:10px;">
@@ -44182,8 +44182,7 @@ with st.sidebar:
                 🎭 Tests Perso Essentiel : <strong style="color:#c9d1d9;">{_max_tests}</strong> /mois<br>
                 🎭 Tests Perso Profiler : <strong style="color:#c9d1d9;">{_max_tests_prof}</strong> /mois<br>
                 📂 Portfolio : <strong style="color:#c9d1d9;">{_portfolio}</strong><br>
-                🤖 Modèle Essentiel : <strong style="color:#c9d1d9;">{_model_label}</strong><br>
-                💬 Support : <strong style="color:#c9d1d9;">{_support_label}</strong>
+                🤖 Modèle Essentiel : <strong style="color:#c9d1d9;">{_model_label}</strong>
             </div>
         </div>
         """
@@ -44209,17 +44208,6 @@ with st.sidebar:
             """
             st.markdown(_cat_html, unsafe_allow_html=True)
         
-        # Lien upgrade si pas Expert
-        if _user_plan != 'expert':
-            _next_plan = 'pro' if _user_plan == 'starter' else 'expert'
-            _next_info = PLAN_FEATURES.get(_next_plan, {})
-            st.markdown(f"""
-            <div style="background:#1a1d2e; border:1px solid #3d4260; 
-                        border-radius:8px; padding:10px; margin-top:10px; text-align:center;">
-                <div style="font-size:0.88em; color:#7b83a6; font-weight:700;">⬆️ Passer au {_next_info.get('label', _next_plan)}</div>
-                <div style="font-size:0.78em; color:#6b7280; margin-top:4px;">📧 contact@tdj-solutions.com</div>
-            </div>
-            """, unsafe_allow_html=True)
     
     if st.button("🚪 Déconnexion", width='stretch'):
         st.session_state.logged_in = False
@@ -49111,7 +49099,6 @@ Dark Triad Risk: {n_p.get('DARK_TRIAD_RISK', 'N/A')}%
                 st.caption("Les données tronquées ont été récupérées partiellement par safe_json_parse. Certaines informations en fin de réponse peuvent être incomplètes.")
             st.session_state.truncation_warnings = []
         
-        st.info(f"🔍 DEBUG: Début affichage {len(profiler_results)} résultats...")
         
         # V80: SECTION NEURO-PROFILER V80 - Affichage des résultats comportementaux
         st.markdown("---")
