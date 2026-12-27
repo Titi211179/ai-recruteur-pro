@@ -55,7 +55,7 @@ Il faut [Python 3.11 ou plus récent](https://www.python.org/downloads/) et une 
 3. Choisissez votre identifiant et votre mot de passe.
 4. Collez votre clé API Claude dans la barre de gauche, puis chargez vos CV.
 
-Pour l'analyse CV Essentiel, la barre de gauche permet de choisir le modèle Claude. **Opus 5.6** est utilisé par défaut ; **Fable 5.2** est le plus puissant, mais aussi le plus cher. Le mode Profiler utilise Sonnet 4.6. Avec Opus 5.6 et Fable 5.2, Anthropic conserve les données 30 jours.
+Pour l'analyse CV Essentiel, la barre de gauche permet de choisir le modèle Claude. **Opus 5.6** est utilisé par défaut ; **Fable 5.2** est le plus puissant, mais aussi le plus cher. Le mode Profiler utilise Sonnet 5.6. Avec Opus 5.6 et Fable 5.2, Anthropic conserve les données 30 jours.
 
 Sans clé API, l'algorithme local fonctionne, mais pas les analyses par l'IA. La clé n'est pas enregistrée : elle est redemandée à chaque nouvelle session.
 

@@ -290,8 +290,29 @@ import contextlib
 # V80: RETRY WRAPPER — Protection contre API overloaded / rate limit
 # ═══════════════════════════════════════════════════════════════════════
 def _v80_model_reflexion_permanente(model):
-    """Opus 5.6 et Fable 5.2 réfléchissent toujours : cette réflexion compte dans max_tokens."""
-    return (model or "").lower().startswith(('claude-opus-5', 'claude-fable-5'))
+    """Modèles Claude 5 : ils réfléchissent avant de répondre, et cette réflexion compte dans max_tokens."""
+    return (model or "").lower().startswith(('claude-opus-5', 'claude-fable-5', 'claude-sonnet-5', 'claude-haiku-5'))
+
+
+def _v80_conservation_30j(model):
+    """Modèles pour lesquels Anthropic exige une conservation des données de 30 jours."""
+    return (model or "").lower().startswith(('claude-opus-5-6', 'claude-fable-5-2'))
+
+
+def _v80_max_tokens(model, max_tokens, stream=False):
+    """Garde de la place pour la réflexion en plus de la réponse.
+    Hors streaming, le SDK Anthropic refuse les demandes au-delà d'environ 21 000 tokens."""
+    if not _v80_model_reflexion_permanente(model):
+        return max_tokens
+    return max(max_tokens, 64000 if stream else 20000)
+
+
+def _v80_texte_reponse(response):
+    """Texte de la réponse, sans les blocs de réflexion (le premier bloc n'est plus toujours du texte)."""
+    texte = "".join(b.text for b in response.content if b.type == "text").strip()
+    if not texte:
+        raise ValueError(f"Réponse vide du modèle (stop_reason={response.stop_reason})")
+    return texte
 
 
 def _v80_model_supports_temperature(model):
@@ -315,7 +336,7 @@ def _v80_retry_api_stream(client, model, max_tokens, temperature, messages, labe
     for attempt in range(max_retries + 1):
         try:
             collected = ""
-            _stream_kwargs = {"model": model, "max_tokens": max_tokens, "messages": messages}
+            _stream_kwargs = {"model": model, "max_tokens": _v80_max_tokens(model, max_tokens, stream=True), "messages": messages}
             if _v80_model_supports_temperature(model):
                 _stream_kwargs["temperature"] = temperature
             with client.messages.stream(**_stream_kwargs) as stream:
@@ -355,7 +376,7 @@ def _v80_retry_api_create(client, model, max_tokens, temperature, messages, labe
     
     for attempt in range(max_retries + 1):
         try:
-            _create_kwargs = {"model": model, "max_tokens": max_tokens, "messages": messages}
+            _create_kwargs = {"model": model, "max_tokens": _v80_max_tokens(model, max_tokens), "messages": messages}
             if _v80_model_supports_temperature(model):
                 _create_kwargs["temperature"] = temperature
             response = client.messages.create(**_create_kwargs)
@@ -428,7 +449,10 @@ def _check_llm_truncation(response, func_name=""):
     Retourne True si tronqué.
     """
     if hasattr(response, 'stop_reason') and response.stop_reason != 'end_turn':
-        warning = f"⚠️ Réponse tronquée dans {func_name} (stop_reason={response.stop_reason}, tokens={getattr(response.usage, 'output_tokens', '?')})"
+        if response.stop_reason == 'refusal':
+            warning = f"⚠️ Le modèle a refusé de répondre dans {func_name}."
+        else:
+            warning = f"⚠️ Réponse tronquée dans {func_name} (stop_reason={response.stop_reason}, tokens={getattr(response.usage, 'output_tokens', '?')})"
         try:
             import streamlit as _st
             if 'truncation_warnings' not in _st.session_state:
@@ -7232,7 +7256,7 @@ Pour les CV multi-colonnes, sépare clairement les sections."""
         
         _collected_text = ""
         with client.messages.stream(
-            model="claude-sonnet-4-6", max_tokens=32000, temperature=0,
+            model="claude-sonnet-5-6", max_tokens=64000,
             messages=[{
                 "role": "user",
                 "content": content
@@ -7791,13 +7815,13 @@ Retourne UNIQUEMENT le JSON valide, rien d'autre."""
 
         client = _anth_json.Anthropic(api_key=api_key)
         response = client.messages.create(
-            model="claude-haiku-4-5-20251001",  # Haiku = rapide + pas cher (~0.01€/CV)
-            max_tokens=6000,
+            model="claude-haiku-5-5",  # Haiku = rapide + pas cher (~0.01€/CV)
+            max_tokens=20000,
             system=_SYSTEM_PROMPT,
             messages=[{"role": "user", "content": _USER_PROMPT}]
         )
         
-        raw_response = response.content[0].text.strip()
+        raw_response = _v80_texte_reponse(response)
         
         # Nettoyage: enlever les ```json si présents
         if raw_response.startswith('```'):
@@ -15979,13 +16003,12 @@ Ne classe que les termes professionnels pertinents. Mets "IGNORE" pour les autre
             client = anthropic.Anthropic(api_key=self.api_key)
             
             response = client.messages.create(
-                model="claude-haiku-4-5-20251001",
-                max_tokens=6000,
-                temperature=0,
+                model="claude-haiku-5-5",
+                max_tokens=20000,
                 messages=[{"role": "user", "content": prompt}]
             )
             
-            response_text = response.content[0].text.strip()
+            response_text = _v80_texte_reponse(response)
             _check_llm_truncation(response, '_analyze_llm_semantic_classification')
             
             # Parser le JSON (tolérant aux backticks)
@@ -16071,11 +16094,11 @@ Ne classe que les termes professionnels pertinents. Mets "IGNORE" pour les autre
             # Tokens utilisés
             input_tokens = response.usage.input_tokens if hasattr(response, 'usage') else 0
             output_tokens = response.usage.output_tokens if hasattr(response, 'usage') else 0
-            cost_usd = (input_tokens / 1e6) * 0.80 + (output_tokens / 1e6) * 4.0
+            cost_usd = (input_tokens / 1e6) * 0.10 + (output_tokens / 1e6) * 0.50  # Haiku 5.5
             
             self.metrics['llm_classification'] = {
                 'status': 'success',
-                'model': 'claude-haiku-4-5-20251001',
+                'model': 'claude-haiku-5-5',
                 'terms_sent': len(uncovered_sorted),
                 'terms_classified': terms_classified,
                 'terms_ignored': terms_ignored,
@@ -16213,13 +16236,12 @@ Les scores doivent refléter le CV TEL QU'IL EST, pas un idéal. Un CV moyen san
             client = anthropic.Anthropic(api_key=self.api_key)
             
             response = client.messages.create(
-                model="claude-sonnet-4-6",
-                max_tokens=2000,
-                temperature=0,
+                model="claude-sonnet-5-6",
+                max_tokens=20000,
                 messages=[{"role": "user", "content": prompt}]
             )
             
-            response_text = response.content[0].text.strip()
+            response_text = _v80_texte_reponse(response)
             _check_llm_truncation(response, '_analyze_llm_bigfive_contextual')
             clean_json = response_text.replace('```json', '').replace('```', '').strip()
             llm_scores = safe_json_parse(clean_json, default={})
@@ -16292,11 +16314,11 @@ Les scores doivent refléter le CV TEL QU'IL EST, pas un idéal. Un CV moyen san
             # Tokens et coût
             input_tokens = response.usage.input_tokens if hasattr(response, 'usage') else 0
             output_tokens = response.usage.output_tokens if hasattr(response, 'usage') else 0
-            cost_usd = (input_tokens / 1e6) * 0.80 + (output_tokens / 1e6) * 4.0
+            cost_usd = (input_tokens / 1e6) * 2.0 + (output_tokens / 1e6) * 10.0  # Sonnet 5.6
             
             self.metrics['llm_bigfive_contextual'] = {
                 'status': 'success',
-                'model': 'claude-sonnet-4-6',
+                'model': 'claude-sonnet-5-6',
                 'llm_scores': llm_bigfive,
                 'regex_scores_pct': regex_bigfive,
                 'raisonnement': llm_scores.get('raisonnement', ''),
@@ -16393,13 +16415,12 @@ JSON UNIQUEMENT (pas de markdown):
 
             client = anthropic.Anthropic(api_key=self.api_key)
             response = client.messages.create(
-                model="claude-sonnet-4-6",
-                max_tokens=2000,
-                temperature=0,
+                model="claude-sonnet-5-6",
+                max_tokens=20000,
                 messages=[{"role": "user", "content": prompt}]
             )
             
-            response_text = response.content[0].text.strip()
+            response_text = _v80_texte_reponse(response)
             _check_llm_truncation(response, '_analyze_llm_fiabilite_maturite')
             clean_json = response_text.replace('```json', '').replace('```', '').strip()
             result = safe_json_parse(clean_json, default={})
@@ -16566,13 +16587,12 @@ JSON UNIQUEMENT (pas de markdown):
 
             client = anthropic.Anthropic(api_key=self.api_key)
             response = client.messages.create(
-                model="claude-sonnet-4-6",
-                max_tokens=3000,
-                temperature=0,
+                model="claude-sonnet-5-6",
+                max_tokens=20000,
                 messages=[{"role": "user", "content": prompt}]
             )
             
-            response_text = response.content[0].text.strip()
+            response_text = _v80_texte_reponse(response)
             _check_llm_truncation(response, '_llm_rescue_low_scores')
             clean_json = response_text.replace('```json', '').replace('```', '').strip()
             result = safe_json_parse(clean_json, default={})
@@ -18098,7 +18118,7 @@ PLAN_FEATURES = {
         # --- Params techniques API ---
         "max_tokens_standard": 16000,  # V80: NEW
         "max_tokens_profiler": 0,      # V80: NEW — pas de Profiler
-        "model_standard": "claude-sonnet-4-6",     # V80: NEW — Sonnet pour Essentiel
+        "model_standard": "claude-sonnet-5-6",     # V80: NEW — Sonnet pour Essentiel
         "model_profiler": None,                     # V80: NEW
     },
     "pro": {
@@ -18155,7 +18175,7 @@ PLAN_FEATURES = {
         "max_tokens_standard": 32000,
         "max_tokens_profiler": 16000,  # V80-SPLIT: 16K par appel (2 appels × 16K = 32K budget total)
         "model_standard": "claude-opus-5-6",
-        "model_profiler": "claude-sonnet-4-6",
+        "model_profiler": "claude-sonnet-5-6",
     },
     "expert": {
         "label": "🏢 Expert",
@@ -18211,7 +18231,7 @@ PLAN_FEATURES = {
         "max_tokens_standard": 32000,
         "max_tokens_profiler": 16000,
         "model_standard": "claude-opus-5-6",
-        "model_profiler": "claude-sonnet-4-6",
+        "model_profiler": "claude-sonnet-5-6",
     },
 }
 
@@ -19488,7 +19508,7 @@ RÉPONDS UNIQUEMENT AVEC LE JSON, SANS TEXTE AVANT OU APRÈS."""
         client = anthropic.Anthropic(api_key=api_key)
         _collected_text = ""
         with client.messages.stream(
-            model="claude-sonnet-4-6", max_tokens=16000, temperature=0,
+            model="claude-sonnet-5-6", max_tokens=64000,
             messages=[{"role": "user", "content": prompt}]
         ) as _stream:
             for _chunk in _stream.text_stream:
@@ -26184,7 +26204,7 @@ RÉPONDS UNIQUEMENT AVEC LE JSON, SANS TEXTE AVANT OU APRÈS."""
     # ═══════════════════════════════════════════════════════════════════════
     try:
         client = anthropic.Anthropic(api_key=api_key)
-        _profiler_model = get_plan_param('model_profiler', 'claude-sonnet-4-6')
+        _profiler_model = get_plan_param('model_profiler', 'claude-sonnet-5-6')
         _profiler_max_tokens = get_plan_param('max_tokens_profiler', 16000)
         
         # --- APPEL 1: SOCLE ---
@@ -26457,7 +26477,7 @@ IMPORTANT:
         client = anthropic.Anthropic(api_key=api_key)
         _collected_text = ""
         with client.messages.stream(
-            model="claude-sonnet-4-6", max_tokens=32000, temperature=0,
+            model="claude-sonnet-5-6", max_tokens=64000,
             messages=[{"role": "user", "content": prompt}]
         ) as _stream:
             for _chunk in _stream.text_stream:
@@ -26843,7 +26863,7 @@ RÉPONDS UNIQUEMENT AVEC LE JSON VALIDE."""
         client = anthropic.Anthropic(api_key=api_key)
         _collected_text = ""
         with client.messages.stream(
-            model="claude-sonnet-4-6", max_tokens=32000, temperature=0,
+            model="claude-sonnet-5-6", max_tokens=64000,
             messages=[{"role": "user", "content": prompt}]
         ) as _stream:
             for _chunk in _stream.text_stream:
@@ -26942,12 +26962,12 @@ RÉPONDS UNIQUEMENT AVEC LE JSON."""
     try:
         client = anthropic.Anthropic(api_key=api_key)
         response = client.messages.create(
-            model="claude-sonnet-4-6",
-            max_tokens=8000,
+            model="claude-sonnet-5-6",
+            max_tokens=20000,
             messages=[{"role": "user", "content": prompt}]
         )
         
-        response_text = response.content[0].text.strip()
+        response_text = _v80_texte_reponse(response)
         _check_llm_truncation(response, 'calculate_job_matching')
         if response_text.startswith("```json"):
             response_text = response_text[7:]
@@ -27264,7 +27284,7 @@ RÉPONDS UNIQUEMENT AVEC LE JSON, SANS TEXTE AVANT OU APRÈS."""
         client = anthropic.Anthropic(api_key=api_key)
         _collected_text = ""
         with client.messages.stream(
-            model="claude-sonnet-4-6", max_tokens=16000, temperature=0,
+            model="claude-sonnet-5-6", max_tokens=64000,
             messages=[{"role": "user", "content": prompt}]
         ) as _stream:
             for _chunk in _stream.text_stream:
@@ -27416,7 +27436,7 @@ RÉPONDS UNIQUEMENT AVEC LE JSON."""
         client = anthropic.Anthropic(api_key=api_key)
         _collected_text = ""
         with client.messages.stream(
-            model="claude-sonnet-4-6", max_tokens=20000, temperature=0,
+            model="claude-sonnet-5-6", max_tokens=64000,
             messages=[{"role": "user", "content": prompt}]
         ) as _stream:
             for _chunk in _stream.text_stream:
@@ -30102,13 +30122,12 @@ RÈGLES:
 
         _client = _anth_tl.Anthropic(api_key=api_key)
         _resp = _client.messages.create(
-            model="claude-sonnet-4-6",
-            max_tokens=4000,
-            temperature=0,
+            model="claude-sonnet-5-6",
+            max_tokens=20000,
             messages=[{"role": "user", "content": prompt}]
         )
         
-        raw = _resp.content[0].text.strip()
+        raw = _v80_texte_reponse(_resp)
         _check_llm_truncation(_resp, 'extract_cv_career_timeline_hybrid')
         raw = raw.replace('```json', '').replace('```', '').strip()
         llm_result = safe_json_parse(raw, default={})
@@ -31250,13 +31269,12 @@ Maximum 8 items. Sois chirurgical — seuls les écarts à IMPACT comptent."""
 
             _client_conc = _anthropic_conc.Anthropic(api_key=api_key)
             _resp_conc = _client_conc.messages.create(
-                model="claude-sonnet-4-6",
-                max_tokens=6000,
-                temperature=0,
+                model="claude-sonnet-5-6",
+                max_tokens=20000,
                 messages=[{"role": "user", "content": prompt}]
             )
             
-            _resp_text = _resp_conc.content[0].text.strip()
+            _resp_text = _v80_texte_reponse(_resp_conc)
             _check_llm_truncation(_resp_conc, 'generate_concordance_cv_profiler')
             _clean_json = _resp_text.replace('```json', '').replace('```', '').strip()
             _llm_result = safe_json_parse(_clean_json, default={})
@@ -31410,13 +31428,12 @@ Réponds en JSON strict:
         
         _client = _anth_sniper.Anthropic(api_key=api_key)
         _resp = _client.messages.create(
-            model="claude-sonnet-4-6",
-            max_tokens=2000,
-            temperature=0,
+            model="claude-sonnet-5-6",
+            max_tokens=20000,
             messages=[{"role": "user", "content": prompt}]
         )
         
-        raw = _resp.content[0].text.strip()
+        raw = _v80_texte_reponse(_resp)
         _check_llm_truncation(_resp, 'v80_micro_audit_sniper')
         # Safe parse
         raw = raw.replace('```json', '').replace('```', '').strip()
@@ -32604,7 +32621,7 @@ def v80_reconcile_profiler(cv_text, concordance_data, identite, competences, psy
     _tokens_base = 500        # structure JSON + score_confiance + raccourcis minimaux
     _tokens_shortcuts = min(400, nb_included * 40)  # raccourcis proportionnels
     _max_tokens_calc = _tokens_base + (nb_included * _tokens_per_issue) + _tokens_shortcuts
-    _max_tokens = max(800, min(4096, _max_tokens_calc))
+    _max_tokens = _v80_max_tokens('claude-sonnet-5-6', max(800, min(4096, _max_tokens_calc)))
     
     try:
         import anthropic
@@ -32612,14 +32629,13 @@ def v80_reconcile_profiler(cv_text, concordance_data, identite, competences, psy
         
         t0 = _time.time()
         response = client.messages.create(
-            model="claude-sonnet-4-6",
+            model="claude-sonnet-5-6",
             max_tokens=_max_tokens,
-            temperature=0.1,
             messages=[{"role": "user", "content": prompt}]
         )
         elapsed = _time.time() - t0
         
-        raw_text = response.content[0].text.strip()
+        raw_text = _v80_texte_reponse(response)
         
         # Détecter troncature (stop_reason != 'end_turn')
         _stop_reason = getattr(response, 'stop_reason', None)
@@ -34445,7 +34461,7 @@ JSON (UNIQUEMENT du JSON valide, pas de markdown) :
             client = anthropic.Anthropic(api_key=api_key)
             # V80: Retry automatique sur overloaded/rate_limit
             _collected_text, _final_msg = _v80_retry_api_stream(
-                client, model="claude-sonnet-4-6", max_tokens=32000, temperature=0.6,
+                client, model="claude-sonnet-5-6", max_tokens=32000, temperature=0.6,
                 messages=[{"role": "user", "content": prompt}],
                 label="Portrait passe 1"
             )
@@ -34561,7 +34577,7 @@ JSON (UNIQUEMENT du JSON valide, pas de markdown) :
             _client2 = _anth2.Anthropic(api_key=api_key)
             # V80: Retry automatique sur overloaded/rate_limit
             _collected_text, _final_msg = _v80_retry_api_stream(
-                _client2, model="claude-sonnet-4-6", max_tokens=24000, temperature=0.5,
+                _client2, model="claude-sonnet-5-6", max_tokens=24000, temperature=0.5,
                 messages=[{"role": "user", "content": prompt2}],
                 label="Portrait passe 2"
             )
@@ -39683,7 +39699,7 @@ JSON (UNIQUEMENT du JSON valide, pas de markdown) :
         client = anthropic.Anthropic(api_key=api_key)
         collected_text = ""
         with client.messages.stream(
-            model="claude-sonnet-4-6", max_tokens=8000, temperature=0.3,
+            model="claude-sonnet-5-6", max_tokens=64000,
             system="Expert RH senior spécialisé en adéquation poste-candidat. Portrait d'adéquation chirurgical. JSON uniquement.",
             messages=[{"role": "user", "content": prompt}]
         ) as stream:
@@ -43898,10 +43914,9 @@ QUESTION MOTIVATION : Cible le risque de fuite SPÉCIFIQUE à ce profil. Un job-
     for _ in range(3):
         try:
             # V80: Dynamic model and max_tokens from plan
-            _std_model = get_plan_param('model_standard', 'claude-sonnet-4-6')
+            _std_model = get_plan_param('model_standard', 'claude-sonnet-5-6')
             _std_max_tokens = get_plan_param('max_tokens_standard', 16000)
-            if _v80_model_reflexion_permanente(_std_model):
-                _std_max_tokens = max(_std_max_tokens, 64000)  # place pour la réflexion + la réponse
+            _std_max_tokens = _v80_max_tokens(_std_model, _std_max_tokens, stream=True)
             collected_text = ""
             _std_kwargs = {
                 "model": _std_model,
@@ -44463,13 +44478,13 @@ L'auteur n'a aucun accès à votre facture et ne paie rien.
     # ═══════════════════════════════════════════════════════════════════════
     _user_plan_sidebar = st.session_state.get('user_plan', 'starter')
     _plan_info_sidebar = PLAN_FEATURES.get(_user_plan_sidebar, PLAN_FEATURES['starter'])
-    _model_std = _plan_info_sidebar.get('model_standard', 'claude-sonnet-4-6')
+    _model_std = _plan_info_sidebar.get('model_standard', 'claude-sonnet-5-6')
     _model_prof = _plan_info_sidebar.get('model_profiler', None)
     
     # V80: 3 modèles FIXES testés systématiquement — vue panoramique de la plateforme
     _HEALTH_MODELS = {
-        'claude-haiku-4-5-20251001':   ('⚡ Haiku 4.5',   '#00B4B8'),  # rapide, léger
-        'claude-sonnet-4-6':           ('🚀 Sonnet 4.6',  '#4650B8'),  # dernier Sonnet
+        'claude-haiku-5-5':   ('⚡ Haiku 5.5',   '#00B4B8'),  # rapide, léger
+        'claude-sonnet-5-6':           ('🚀 Sonnet 5.6',  '#4650B8'),  # dernier Sonnet
         'claude-opus-4-6':             ('💎 Opus 4.6',    '#ec4899'),  # flagship précédent
         'claude-opus-4-7':             ('🧠 Opus 4.7',    '#a855f7'),  # flagship 4.x
         'claude-opus-5-6':             ('🌟 Opus 5.6',    '#0ea5e9'),  # dernier Opus
@@ -44497,7 +44512,7 @@ L'auteur n'a aucun accès à votre facture et ne paie rien.
     # V80-NEW: Sélecteur de modèle standard — override utilisateur
     # Construit depuis _HEALTH_MODELS → les 6 modèles choisissables, toujours synchro
     _MODEL_CHOICES = {
-        "auto": f"🔄 Auto (plan = {_plan_info_sidebar.get('model_standard', 'sonnet-4-6')})",
+        "auto": f"🔄 Auto (plan = {_plan_info_sidebar.get('model_standard', 'sonnet-5-6')})",
     }
     # Opus et Fable réservés aux profils pro/expert/enterprise. 'enterprise' = alias 'expert'.
     _is_premium = _user_plan_sidebar in ('pro', 'expert', 'enterprise')
@@ -44521,11 +44536,13 @@ L'auteur n'a aucun accès à votre facture et ne paie rien.
     st.session_state.model_override_standard = _selected_model
     
     # Feedback visuel du modèle effectif
-    _effective = _selected_model if _selected_model != 'auto' else _plan_info_sidebar.get('model_standard', 'claude-sonnet-4-6')
+    _effective = _selected_model if _selected_model != 'auto' else _plan_info_sidebar.get('model_standard', 'claude-sonnet-5-6')
     _eff_label = re.sub(r'-\d{8}$', '', _effective.replace('claude-', '')).title()
     st.caption(f"▶ Modèle effectif : **{_eff_label}**")
     if _v80_model_reflexion_permanente(_effective):
-        st.caption("⏳ Ce modèle réfléchit avant de répondre : l'analyse peut être plus longue. Anthropic conserve les données 30 jours.")
+        st.caption("⏳ Ce modèle réfléchit avant de répondre : l'analyse peut être plus longue.")
+    if _v80_conservation_30j(_effective):
+        st.caption("🔒 Avec ce modèle, Anthropic conserve les données 30 jours.")
     
     # Bouton test de charge — teste TOUJOURS les 3 modèles
     if api_key:
