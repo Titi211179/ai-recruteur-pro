@@ -52,3 +52,37 @@ class ScoresV61(unittest.TestCase):
         self.assertNotIn('None%', page)
         self.assertNotIn('width:', score_to_visual_only(None))
         self.assertIn('width:0%', score_to_visual_only(0))
+
+
+class ApercuStreamlit(unittest.TestCase):
+    def preview(self, data):
+        from streamlit.testing.v1 import AppTest
+        text = source.read_text(encoding='utf8')
+        helpers = text[text.index('def _job_score('):text.index('def generate_profiler_html(')]
+        app = AppTest.from_string('import streamlit as st\n' + helpers +
+                                  f'_render_job_preview({data!r})').run(timeout=30)
+        self.assertFalse(app.exception)
+        return '\n'.join(item.value for item in app.markdown)
+
+    def test_mixte(self):
+        result = self.preview({
+            'metiers_actuels': {'metiers_parfaits': [
+                {'titre': 'A', 'match_score': '85 %', 'justification': None},
+                {'titre': 'B', 'match_score': None}]},
+            'metiers_futur': {
+                'horizon_2025_2027': [{'titre': 'C', 'compatibilite': '87,5 %'}],
+                'horizon_2028_2030': [{'titre': 'D', 'compatibilite': 0}],
+                'metiers_ia_augmentes': [
+                    {'titre': 'E', 'compatibilite': '90%'},
+                    {'titre': 'F', 'compatibilite': 'N/A'},
+                    {'titre': 'G', 'compatibilite': '0'}]}})
+        for expected in ('🟢 **A** (85%)', '⚪ **B** (Non évalué)', '**C** (87.5%)',
+                         '**D** (0%)', '**E** (90%) - IA+', '**F** (Non évalué) - IA+',
+                         '**G** (0%) - IA+'):
+            self.assertIn(expected, result)
+
+    def test_listes_incompletes(self):
+        result = self.preview({'metiers_actuels': None, 'metiers_futur': {
+            'horizon_2025_2027': None, 'horizon_2028_2030': 'inconnu',
+            'metiers_ia_augmentes': [None, 'texte', {'titre': 'A'}]}})
+        self.assertIn('**A** (Non évalué)', result)

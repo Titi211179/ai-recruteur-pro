@@ -33723,6 +33723,34 @@ def _job_rows(section, key):
     return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
 
 
+def _render_job_preview(data):
+    """Même lecture des scores dans l’aperçu Streamlit et les exports HTML."""
+    current, future = st.columns(2)
+    with current:
+        st.markdown("**🎯 Métiers actuels recommandés**")
+        for job in _job_rows(data.get('metiers_actuels'), 'metiers_parfaits')[:5]:
+            score = _job_score(job.get('match_score'))
+            if score is None:
+                emoji = "⚪"
+            else:
+                emoji = "🟢" if score >= 85 else "🔵" if score >= 70 else "🟡"
+            st.markdown(f"{emoji} **{job.get('titre') or 'N/A'}** ({_job_percent(score)})")
+            reason = str(job.get('justification') or '').strip()
+            if reason:
+                st.caption("   ↳ " + reason[:80] + ("..." if len(reason) > 80 else ""))
+
+    with future:
+        st.markdown("**🔮 Métiers de demain**")
+        for key, limit, emoji, horizon in (
+            ('horizon_2025_2027', 4, '🚀', '0–12 mois'),
+            ('horizon_2028_2030', 3, '🔮', '12–36 mois'),
+            ('metiers_ia_augmentes', 3, '🤖', 'IA+'),
+        ):
+            for job in _job_rows(data.get('metiers_futur'), key)[:limit]:
+                score = _job_score(job.get('compatibilite'))
+                st.markdown(f"{emoji} **{job.get('titre') or 'N/A'}** ({_job_percent(score)}) - {horizon}")
+
+
 def generate_profiler_html(results_list, custom_company, company_logo_b64="", api_key=""):
     """
     V80: Génère le rapport HTML spécifique du Profiler Prédictif
@@ -48329,7 +48357,7 @@ Dark Triad Risk: {n_p.get('DARK_TRIAD_RISK', 'N/A')}%
         st.subheader("📊 Aperçu des Résultats")
         
         for res in profiler_results:
-            data = res.get('data', {})
+            data = res.get('data') or {}
             cv_name = res.get('cv_name', 'N/A')
             has_perso = res.get('has_perso', False)
             
@@ -48337,17 +48365,12 @@ Dark Triad Risk: {n_p.get('DARK_TRIAD_RISK', 'N/A')}%
                 st.error(f"❌ **{cv_name}** - Erreur: {data.get('error', 'Erreur inconnue')}")
                 continue
             
-            identite = data.get('identite', {})
+            identite = data.get('identite') or {}
             nom = identite.get('nom_detecte', cv_name)
             niveau = identite.get('niveau', 'N/A')
             xp = identite.get('annees_experience', 'N/A')
             
-            metiers_actuels = data.get('metiers_actuels', {})
-            metiers_parfaits = metiers_actuels.get('metiers_parfaits', [])
-            
-            metiers_futur = data.get('metiers_futur', {})
-            
-            synthese = data.get('synthese_profiler', {})
+            synthese = data.get('synthese_profiler') or {}
             
             # V80: Badge perso amélioré dans l'aperçu
             if has_perso:
@@ -48358,36 +48381,7 @@ Dark Triad Risk: {n_p.get('DARK_TRIAD_RISK', 'N/A')}%
                 perso_help = "Analyse basée uniquement sur le CV"
             
             with st.expander(f"👤 **{nom}** - {niveau} ({xp} ans XP) | {perso_badge}", expanded=False):
-                col1, col2 = st.columns(2)
-                
-                with col1:
-                    st.markdown("**🎯 Métiers Actuels Recommandés:**")
-                    for m in metiers_parfaits[:5]:
-                        score = m.get('match_score', 0)
-                        emoji = "🟢" if score >= 85 else "🔵" if score >= 70 else "🟡"
-                        justif = m.get('justification', '')[:80] + '...' if len(m.get('justification', '')) > 80 else m.get('justification', '')
-                        st.markdown(f"{emoji} **{m.get('titre', 'N/A')}** ({score}%)")
-                        if justif:
-                            st.caption(f"   ↳ {justif}")
-                
-                with col2:
-                    st.markdown("**🔮 Métiers de Demain:**")
-                    horizon_2025 = metiers_futur.get('horizon_2025_2027', [])
-                    for m in horizon_2025[:4]:
-                        compat = m.get('compatibilite', 0)
-                        st.markdown(f"🚀 **{m.get('titre', 'N/A')}** ({compat}%) - 0–12 mois")
-                    
-                    horizon_2028 = metiers_futur.get('horizon_2028_2030', [])
-                    for m in horizon_2028[:3]:
-                        compat = m.get('compatibilite', 0)
-                        st.markdown(f"🔮 **{m.get('titre', 'N/A')}** ({compat}%) - 12–36 mois")
-                    
-                    metiers_ia = metiers_futur.get('metiers_ia_augmentes', [])
-                    for m in metiers_ia[:3]:
-                        compat = m.get('compatibilite', 0)
-                        compat_str = f"({compat}%)" if compat > 0 else ""
-                        st.markdown(f"🤖 **{m.get('titre', 'N/A')}** {compat_str} - IA+")
-                
+                _render_job_preview(data)
                 st.divider()
                 
                 # Forces et vigilances
