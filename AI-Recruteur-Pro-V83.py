@@ -790,15 +790,84 @@ def _af_calculate_fraud_score(char_stats, word_analysis, meta_analysis):
     return {'score': score, 'level': level, 'verdict': verdict, 'details': reasons}
 
 
+def _v83_diag_antifraude(af, cv_name):
+    """Ligne du tableau de diagnostic. Le score est rangé dans fraud_report."""
+    rapport = af.get('fraud_report') if isinstance(af, dict) else None
+    if isinstance(rapport, dict) and rapport.get('score') is not None:
+        score = rapport['score']
+        return ('🔒 Anti-Fraude PDF', '⚠️' if score >= 20 else '✅', f"Score de suspicion : {score}/100 (0 = propre)")
+    if not str(cv_name).lower().endswith('.pdf'):
+        return ('🔒 Anti-Fraude PDF', '⏭️', 'Non applicable : le CV n’est pas un PDF')
+    return ('🔒 Anti-Fraude PDF', '⚠️', 'PDF non analysé : redéposez le CV et relancez')
+
+
+def _v83_fusionner_antifraude(pages):
+    """Rapport unique pour tout le PDF. Avant, seule la première page comptait."""
+    if len(pages) < 2:
+        return pages[0] if pages else None
+    r = dict(pages[0])
+    r['visible_text'] = '\n'.join(p['visible_text'] for p in pages)
+    r['hidden_texts'], r['char_stats'] = {}, {}
+    for p in pages:
+        for k, v in p['hidden_texts'].items():
+            r['hidden_texts'][k] = (r['hidden_texts'].get(k, '') + ' ' + v).strip()
+        for k, v in p['char_stats'].items():
+            r['char_stats'][k] = r['char_stats'].get(k, 0) + v
+    r['recovered_formations'] = [x for p in pages for x in p['recovered_formations']]
+    r['overlay_detected'] = any(p['overlay_detected'] for p in pages)
+    r['autogen_fonts'] = sorted({x for p in pages for x in p['autogen_fonts']})
+    r['word_analysis'] = _af_analyze_hidden_words(' '.join(r['hidden_texts'].values()), r['visible_text'])
+    r['fraud_report'] = max([_af_calculate_fraud_score(r['char_stats'], r['word_analysis'], r['meta_analysis'])] + [p['fraud_report'] for p in pages],
+                            key=lambda x: x['score'])
+    return r
+
+
+def _v83_blancs_lisibles(page, blancs):
+    """Positions des caractères blancs posés sur un fond foncé ou coloré : on les voit, ce n'est pas du texte caché."""
+    if not blancs:
+        return set()
+    try:
+        import numpy as _np
+        img = _np.asarray(page.to_image(resolution=144).original.convert('L'))
+    except Exception:
+        img = None
+    ech = 0 if img is None else img.shape[1] / float(page.width)
+    fonds = []
+    for r in list(page.rects) + list(page.curves):
+        coul = r.get('non_stroking_color')
+        coul = coul if isinstance(coul, (tuple, list)) else (coul,)
+        if r.get('fill') and coul and all(isinstance(v, (int, float)) for v in coul):
+            clair = 1 - max(0, min(1, sum(coul[:3]) / 3 + coul[3])) if len(coul) == 4 else sum(coul) / len(coul)
+            if clair < 0.8:
+                fonds.append((r['x0'], r['top'], r['x1'], r['bottom']))
+    lisibles = set()
+    for c in blancs:
+        if img is not None:
+            zone = img[max(0, int(c['top'] * ech)):int(c['bottom'] * ech) + 1, max(0, int(c['x0'] * ech)):int(c['x1'] * ech) + 1]
+            # Lettre blanche sur fond foncé : la plus grande partie de sa case est foncée
+            ok = zone.size > 0 and float((zone < 205).mean()) >= 0.4
+        else:
+            x, y = (c['x0'] + c['x1']) / 2, (c['top'] + c['bottom']) / 2
+            ok = any(a <= x <= b2 and t <= y <= b1 for a, t, b2, b1 in fonds)
+        if ok:
+            lisibles.add((round(c['x0'], 1), round(c['top'], 1), c.get('text')))
+    return lisibles
+
+
 def analyze_pdf_antifraude(page, file_bytes=None):
     """V80-ANTIFRAUDE: Analyse complète d'une page PDF. Retourne dict avec texte propre + rapport fraude."""
     w, h = float(page.width), float(page.height)
     has_overlay, autogen_fonts, visual_fonts = _af_detect_font_overlay(page)
     categories = _defaultdict_af(list)
-    for c in page.chars:
+    lisibles = _v83_blancs_lisibles(page, [c for c in page.chars if _af_classify_char(c, w, h, has_overlay, autogen_fonts) == 'WHITE'])
+    def categorie(c):
         cat = _af_classify_char(c, w, h, has_overlay, autogen_fonts)
-        categories[cat].append(c)
-    def is_visible(obj): return _af_classify_char(obj, w, h, has_overlay, autogen_fonts) == 'VISIBLE'
+        if cat == 'WHITE' and (round(c.get('x0', 0), 1), round(c.get('top', 0), 1), c.get('text')) in lisibles:
+            cat = _af_classify_char({**c, 'non_stroking_color': None}, w, h, has_overlay, autogen_fonts)
+        return cat
+    for c in page.chars:
+        categories[categorie(c)].append(c)
+    def is_visible(obj): return categorie(obj) == 'VISIBLE'
     try:
         filtered_page = page.filter(is_visible)
         visible_text = filtered_page.extract_text() or ""
@@ -7771,10 +7840,12 @@ def t82_lire_postes(cv_text, cv_json=None):
         # Une ligne niée ou souhaitée ne prouve rien
         texte = '\n'.join(l for l in re.split(r'\n|(?<=[a-zé])\. ', texte) if not re.match(r'^\W*(?:pas de|aucun|sans)\b', l, re.I) and not CVSkillEvidence.SOUHAIT.search(l))
         intitule = re.split(r'\s[-–—|@]\s|,', titre)[0]
-        niveau = next((n for n, rx in T82_NIVEAUX if re.search(rx, intitule, re.I)), 2)
+        # Sans intitulé hiérarchique (projet, conseil, indépendant), le niveau reste inconnu : ce n'est pas une baisse
+        niveau = None if re.search(r'plans? directeur|sch[ée]ma directeur|consult|conseil|ind[ée]pendant|freelance|auto.?entrepreneur|assistance (?:[àa] )?(?:la )?direction', intitule, re.I) \
+            else next((n for n, rx in T82_NIVEAUX if re.search(rx, intitule, re.I)), None)
         eq = re.search(r'(\d{1,4})\s*(?:personnes|techniciens|collaborateurs|ing[ée]nieurs|salari[ée]s)', texte, re.I)
         if eq and int(eq.group(1)) >= 5:
-            niveau = max(niveau, 3)
+            niveau = max(niveau or 0, 3)
         postes.append(dict(debut=debut, fin=fin, mois=fin - debut, titre=_v81_txt(titre)[:110], intitule=_v81_txt(intitule)[:80], niveau=niveau,
                            domaines=_t82_domaines(intitule, texte), transversales=[t for t, rx in T82_TRANSVERSALES.items() if re.search(rx, titre + '\n' + texte, re.I)]))
     return postes
@@ -7808,12 +7879,18 @@ def _t82_vitesse(postes):
         p, avant = P[i], P[:i]
         nouveau = 1 - max(_t82_proximite(p['domaines'], q['domaines']) for q in avant)
         # Référence : meilleur niveau déjà atteint. Repartir de deux niveaux plus bas = rien de conservé
-        ecart = p['niveau'] - max(q['niveau'] for q in avant)
+        connus = [q['niveau'] for q in avant if q['niveau'] is not None]
+        if p['niveau'] is None or not connus:
+            trans.append(dict(titre=p['intitule'], nouveaute=round(nouveau, 2), ecart=None))
+            continue
+        ecart = p['niveau'] - max(connus)
         conserve = max(0.0, min(1.0, 1 + ecart / 2))
         tenu = min(1.0, p['mois'] / 12)
         dispersion += nouveau
         acquis += nouveau * conserve * tenu
         trans.append(dict(titre=p['intitule'], nouveaute=round(nouveau, 2), ecart=ecart, tenu=round(tenu, 2)))
+    if sum(t['ecart'] is not None for t in trans) < 2:
+        return None
     return acquis / duree, dispersion / duree, trans
 
 
@@ -7883,7 +7960,8 @@ def t82_projeter(postes, nb=8):
     g, base = _T82_CACHE['g'], _T82_CACHE['base']
     prof = _t82_profil(postes)
     marche = _t82_marche(g, prof)
-    niveau = max(p['niveau'] for p in postes[-3:])
+    recents = [p['niveau'] for p in postes if p['niveau'] is not None and p['fin'] > postes[-1]['fin'] - 120]
+    niveau = max(recents or [p['niveau'] for p in postes if p['niveau'] is not None] or [2])
     actuel = postes[-1]['intitule'].lower()
     fort = max(prof.values())
     out = []
@@ -7918,7 +7996,8 @@ def t82_analyser(cv_text, cv_json=None):
     res['couverture'] = round(100 * len(lus) / len(postes))
     v = _t82_vitesse(postes)
     if v is None:
-        res['raison'] = f'{len(lus)} poste(s) daté(s) avec un domaine reconnu. Il en faut au moins 3, étalés sur plus de 2 ans.'
+        res['raison'] = (f'{len(lus)} poste(s) daté(s) avec un domaine reconnu. Il en faut au moins 3, étalés sur plus de 2 ans.' if len(lus) < 3
+                         else 'Trop peu de postes avec un niveau de responsabilité comparable, ou parcours trop court.')
     elif res['couverture'] < 60:
         res['raison'] = f'Domaine reconnu pour {res["couverture"]} % des postes seulement. Indice non affiché.'
     else:
@@ -8036,7 +8115,7 @@ def t82_contexte(res):
     if not res or not res.get('postes'):
         return ''
     l = ['\n=== TRAJECTOIRE CALCULÉE (algorithme local, à utiliser comme faits d’appui) ===']
-    l += [f"- {p['debut'] // 12 if p['debut'] % 12 else p['debut'] // 12 - 1} · {p['intitule']} · {T82_NOMS_NIVEAUX[p['niveau']]} · {round(p['mois'] / 12, 1)} ans · {', '.join(p['domaines']) or 'domaine non reconnu'}" for p in res['postes'][-10:]]
+    l += [f"- {p['debut'] // 12 if p['debut'] % 12 else p['debut'] // 12 - 1} · {p['intitule']} · {'niveau non précisé' if p['niveau'] is None else T82_NOMS_NIVEAUX[p['niveau']]} · {round(p['mois'] / 12, 1)} ans · {', '.join(p['domaines']) or 'domaine non reconnu'}" for p in res['postes'][-10:]]
     tr = [f"{t['nom']} ({t['nb_postes']} postes, {t['tendance']})" for t in res['transversales'] if t['transversale']]
     if tr:
         l.append('Compétences prouvées dans plusieurs domaines : ' + ' ; '.join(tr[:8]))
@@ -8055,8 +8134,8 @@ def t82_html(res):
     v = res.get('vitesse')
     if v:
         cons = f'<p {P}><strong>Niveau conservé en changeant de domaine :</strong> {v["conservation"]} %</p>' if v['conservation'] is not None else ''
-        tr = ''.join(f'<li>{t["titre"]} · nouveauté {round(100 * t["nouveaute"])} % · niveau {"+" if t["ecart"] > 0 else ""}{t["ecart"]}</li>' for t in v['transitions'])
-        vit = (f'<div style="font-size:2.2em;font-weight:bold;color:#22C7CB;">{v["indice"]}</div><p {P}>domaines nouveaux maîtrisés par décennie, contre {v["dispersion"]} abordés.</p>{cons}'
+        tr = ''.join(f'<li>{t["titre"]} · nouveauté {round(100 * t["nouveaute"])} % · {"niveau non comparable" if t["ecart"] is None else f"niveau {t['ecart']:+d}" if t["ecart"] else "niveau égal"}</li>' for t in v['transitions'])
+        vit = (f'<div style="font-size:2.2em;font-weight:bold;color:#22C7CB;">{v["indice"]}</div><p {P}>domaines nouveaux maîtrisés par décennie, contre {v["dispersion"]} abordés, sur les postes au niveau comparable.</p>{cons}'
                f'<p {P}>Selon le poste retiré, l’indice va de {v["bas"]} à {v["haut"]}.{"" if v["robuste"] else " Moins de 5 postes : valeur fragile."}</p>'
                f'<details><summary style="cursor:pointer;color:#AEB4E0;font-size:0.88em;">Détail des passages</summary><ul style="color:#cbd5e1;font-size:0.85em;padding-left:18px;">{tr}</ul></details>')
     else:
@@ -25296,7 +25375,7 @@ def extract_text_from_bytes(file_bytes, filename, api_key=None):
                             text_plumber = "\n".join(_page_texts)
                             # Stocker le rapport antifraude (première page, ou fusionné)
                             if _af_reports:
-                                _antifraude_result = _af_reports[0]
+                                _antifraude_result = _v83_fusionner_antifraude(_af_reports)
                     except:
                         pass
                 
@@ -32292,7 +32371,7 @@ def v80_micro_audit_sniper(cv_text, concordance_data, ah_data, identite, psycho,
             risky_claims.append({
                 'source': 'concordance',
                 'category': item.get('category', ''),
-                'claim': item.get('profiler_finding', item.get('cv_claim', ''))[:80],
+                'claim': ' → '.join(str(x) for x in (item.get('cv_claim'), item.get('profiler_finding')) if x)[:400],
                 'severity': 3 if v == 'divergent' else 2
             })
     
@@ -32325,9 +32404,9 @@ def v80_micro_audit_sniper(cv_text, concordance_data, ah_data, identite, psycho,
     # ── Construire le prompt sniper (ultra-court) ──
     claims_text = "\n".join([f"{i+1}. [{c['source']}] {c['category']}: {c['claim']}" for i, c in enumerate(top_claims)])
     
-    cv_excerpt = cv_text[:8000]  # Beaucoup moins que le concordance (25k) — sniper ciblé
+    cv_excerpt = cv_text[:25000]
     
-    prompt = f"""Vérifie ces {len(top_claims)} affirmations du Profiler contre le CV brut. Pour chaque affirmation, réponds UNIQUEMENT: CONFIRMÉ ou INFIRMÉ + 5 mots max d'explication.
+    prompt = f"""Vérifie ces {len(top_claims)} affirmations du Profiler contre le CV brut. Pour chaque affirmation, réponds UNIQUEMENT: CONFIRMÉ (le CV l'appuie), INFIRMÉ (le CV dit le contraire) ou INVÉRIFIABLE (question ouverte, ou le CV ne permet pas de trancher) + 10 mots max d'explication.
 
 === CV BRUT ===
 {cv_excerpt}
@@ -32336,7 +32415,7 @@ def v80_micro_audit_sniper(cv_text, concordance_data, ah_data, identite, psycho,
 {claims_text}
 
 Réponds en JSON strict:
-{{"verdicts": [{{"id": 1, "status": "confirmé|infirmé", "note": "5 mots max"}}]}}"""
+{{"verdicts": [{{"id": 1, "status": "confirmé|infirmé|invérifiable", "note": "10 mots max"}}]}}"""
 
     try:
         import anthropic as _anth_sniper
@@ -32360,9 +32439,14 @@ Réponds en JSON strict:
         confirmed = sum(1 for v in verdicts if v.get('status', '').lower().startswith('confirm'))
         infirmed = sum(1 for v in verdicts if v.get('status', '').lower().startswith('infirm'))
         total = len(verdicts)
+        inconnus = total - confirmed - infirmed
         
         # Badge HTML
-        if infirmed == 0:
+        if infirmed == 0 and inconnus:
+            badge_color = '#64748b'
+            badge_icon = '🎯'
+            badge_text = f'Sniper: {confirmed}/{total} confirmés, {inconnus} à vérifier'
+        elif infirmed == 0:
             badge_color = '#00B4B8'
             badge_icon = '🎯'
             badge_text = f'Sniper: {confirmed}/{total} confirmés'
@@ -32411,7 +32495,10 @@ def generate_sniper_dashboard_html(sniper_result):
         return ''
     
     # Couleur selon le ratio d'infirmés
-    if infirmed == 0:
+    if infirmed == 0 and confirmed < total:
+        color = '#94a3b8'
+        label = f'{confirmed}/{total} confirmés, {total - confirmed} à vérifier en entretien'
+    elif infirmed == 0:
         color = '#00B4B8'
         label = 'Tous confirmés'
     elif infirmed <= total // 2:
@@ -32432,9 +32519,12 @@ def generate_sniper_dashboard_html(sniper_result):
         if 'confirm' in _status:
             _icon = '✅'
             _scolor = '#00B4B8'
-        else:
+        elif 'infirm' in _status:
             _icon = '❌'
             _scolor = '#ef4444'
+        else:
+            _icon = '❔'
+            _scolor = '#94a3b8'
         
         verdict_rows += f'''<tr>
             <td style="padding:5px 8px;font-size:0.8em;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.04);">{_cat}</td>
@@ -32453,7 +32543,7 @@ def generate_sniper_dashboard_html(sniper_result):
             </div>
             <div style="font-size:0.75em; color:#94a3b8; margin-bottom:10px; padding:6px 10px; background:rgba(255,255,255,0.03); border-radius:6px;">
                 🔍 <strong>Principe :</strong> Vérification ciblée LLM des {total} affirmations les plus risquées du Profiler contre le CV brut.
-                Chaque claim est testée individuellement — les infirmées signalent des erreurs du Profiler à corriger en entretien.
+                Chaque claim est testée individuellement — les infirmées signalent des erreurs du Profiler. ❔ = le CV ne permet pas de trancher : à demander en entretien.
             </div>
             <details style="margin-top:4px;">
                 <summary style="cursor:pointer; font-size:0.8em; color:#f87171; font-weight:600; padding:4px 0;">
@@ -32755,10 +32845,7 @@ def generate_diagnostic_modules_html(res, concordance_data=None):
     
     # 8. Anti-Fraude PDF
     _af = res.get('antifraude')
-    if _af and isinstance(_af, dict) and _af.get('score') is not None:
-        _diag_modules.append(('🔒 Anti-Fraude PDF', '✅', f"Score: {_af.get('score', '?')}/100"))
-    else:
-        _diag_modules.append(('🔒 Anti-Fraude PDF', '⏭️', 'Non disponible'))
+    _diag_modules.append(_v83_diag_antifraude(_af, res.get('cv_name', '')))
     
     # 9. Concordance Regex
     _conc_data = concordance_data
@@ -50620,10 +50707,7 @@ Dark Triad Risk: {n_p.get('DARK_TRIAD_RISK', 'N/A')}%
                         
                         # 8. Anti-Fraude PDF
                         _af = pr.get('antifraude')
-                        if _af and isinstance(_af, dict) and _af.get('score') is not None:
-                            _diag_modules.append(('🔒 Anti-Fraude PDF', '✅', f"Score: {_af.get('score', '?')}/100"))
-                        else:
-                            _diag_modules.append(('🔒 Anti-Fraude PDF', '⏭️', 'Non disponible'))
+                        _diag_modules.append(_v83_diag_antifraude(_af, pr.get('cv_name', '')))
                         
                         # 9. Concordance Regex
                         if _conc_data and isinstance(_conc_data, dict):
