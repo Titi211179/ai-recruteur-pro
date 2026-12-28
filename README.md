@@ -104,6 +104,6 @@ Le programme est prévu pour un usage sur votre ordinateur. Si vous l'installez 
 
 ## Auteur et licence
 
-Créé par **Thierry Djebouri** en 4 semaines de codage avec Claude Opus 4.7.
+Créé par **Thierry Djebouri** en 4 semaines de codage avec Claude Opus.
 
 Logiciel libre, open source et gratuit, sous [licence MIT](LICENSE). Partout dans le monde, chacun peut le copier, l'utiliser, le modifier et le partager, en conservant la mention de l'auteur.
