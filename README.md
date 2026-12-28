@@ -1,6 +1,7 @@
 # AI Recruteur Pro V80 · V61
 
 [Guide des contrôles, recherches et projections](GUIDE_V61.md) · Lancer `lancer_controle.bat` pour le contrôle local sans clé IA. Utiliser `lancer.bat` pour le programme complet.
+**Windows** — [Télécharger le ZIP complet](https://github.com/Titi211179/ai-recruteur-pro/archive/refs/heads/main.zip), choisir « Extraire tout » puis ouvrir `lancer.bat`. Le script principal seul ne suffit pas. En cas d’erreur sur `controle`, extraire tous les fichiers ensemble dans un nouveau dossier.
 
 V61 ajoute un test local de transfert entre contextes et une épreuve métier personnalisée avec essai différé. Voir le [protocole](GUIDE_V61.md#transfert-entre-contextes).
 

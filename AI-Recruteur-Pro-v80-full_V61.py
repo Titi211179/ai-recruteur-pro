@@ -1,4 +1,22 @@
+from pathlib import Path
+import sys
 import streamlit as st
+
+# Le lancement par un autre répertoire ou un raccourci doit rester possible.
+_APP_DIR = Path(__file__).resolve().parent
+_REQUIRED = ("controle.py", "veille.py", "projection.py", "parcours.py",
+             "modeles.py", "transfert.py", "vocabulaire.py", "rome.csv")
+_MISSING = [name for name in _REQUIRED if not (_APP_DIR / name).is_file()]
+if _MISSING:
+    st.error("Installation V61 incomplète. Fichiers manquants : " + ", ".join(_MISSING))
+    st.text("Dossier examiné : " + str(_APP_DIR))
+    st.write("Téléchargez et extrayez le ZIP complet dans un nouveau dossier. "
+             "Gardez tous les fichiers ensemble et lancez lancer.bat sous Windows ou sh lancer.sh sous macOS/Linux.")
+    st.link_button("Télécharger le ZIP complet", "https://github.com/Titi211179/ai-recruteur-pro/archive/refs/heads/main.zip")
+    st.stop()
+if not sys.path or sys.path[0] != str(_APP_DIR):
+    sys.path.insert(0, str(_APP_DIR))
+
 import controle as controle58
 import pandas as pd
 import anthropic
