@@ -8,5 +8,5 @@ if not exist ".venv\installe.ok" (
   ".venv\Scripts\python" -m pip install --disable-pip-version-check -r requirements.txt || (echo Installation interrompue. Verifiez la connexion Internet puis relancez. & pause & exit /b 1)
   echo ok> ".venv\installe.ok"
 )
-".venv\Scripts\python" -m streamlit run "AI-Recruteur-Pro-v80-full_V56.py" --server.address localhost --browser.gatherUsageStats false %*
+".venv\Scripts\python" -m streamlit run "AI-Recruteur-Pro-V80.py" --server.address localhost --browser.gatherUsageStats false %*
 pause
