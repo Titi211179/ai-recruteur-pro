@@ -4,6 +4,10 @@
 
 [**Page officielle de téléchargement et installation**](https://titi211179.github.io/ai-recruteur-pro/) · [Télécharger directement le ZIP](https://github.com/Titi211179/ai-recruteur-pro/archive/refs/heads/main.zip)
 
+**[Télécharger le rapport de Thierry Djebouri (HTML)](https://github.com/Titi211179/ai-recruteur-pro/raw/refs/heads/main/Profiler_Thierry_Djebouri_20261228.html)** · [Lire en ligne](https://titi211179.github.io/ai-recruteur-pro/Profiler_Thierry_Djebouri_20261228.html)
+
+Exemple du Profiler prédictif du 28 décembre 2026. Les estimations reposent uniquement sur le CV.
+
 **Gratuit et open source.** Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus.
 
 Application Streamlit d'aide au recrutement : analyse de CV, comparaison avec une fiche de poste, préparation d'entretien et exports HTML. Interface en français.
