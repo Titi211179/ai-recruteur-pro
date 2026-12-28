@@ -32095,12 +32095,12 @@ def generate_synthese_rh_v70(neuro_probas, neuro_metrics, neuro_alertes, neuro_p
         html += '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">'
         for idx_m, met in enumerate(metiers_list[:5]):
             m_titre = met.get('titre', met.get('nom', f'Métier {idx_m+1}'))
-            m_score = met.get('match_score', met.get('compatibilite', met.get('matching', '')))
+            m_score = _job_score(met.get('match_score', met.get('compatibilite', met.get('matching'))))
             m_justif = met.get('justification', '')
             score_color_m = '#00B4B8' if isinstance(m_score, (int, float)) and m_score >= 85 else '#00B4B8'
             html += f'<div style="background:rgba(6,182,212,0.1); padding:12px 14px; border-radius:8px; border:1px solid rgba(6,182,212,0.2);">'
             html += f'<div style="font-weight:600; color:#E6E8F7; font-size:0.88em;">{m_titre}</div>'
-            if m_score:
+            if m_score is not None:
                 html += f'<div style="color:{score_color_m}; font-size:0.85em; font-weight:700; margin-top:3px;">{m_score}% match</div>'
             if m_justif:
                 html += f'<div style="color:#cbd5e1; font-size:0.82em; margin-top:4px; line-height:1.4;">{str(m_justif)[:100]}</div>'
@@ -33698,6 +33698,31 @@ def _build_llm_classification_html(neuro_metrics):
                 </div>
     """
 
+def _job_score(value):
+    """Un score absent ou invalide reste inconnu, y compris si la clé JSON existe."""
+    import math
+    import re
+    if isinstance(value, str):
+        value = value.strip()
+        if not re.fullmatch(r"[0-9]{1,3}(?:[.,][0-9]+)?(?:\s*%)?", value):
+            return None
+        value = float(value.rstrip("%").replace(",", "."))
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not 0 <= value <= 100 or not math.isfinite(value):
+        return None
+    return value
+
+
+def _job_percent(score):
+    return "Non évalué" if score is None else f"{score:g}%"
+
+
+def _job_rows(section, key):
+    rows = section.get(key) if isinstance(section, dict) else None
+    return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
+
+
 def generate_profiler_html(results_list, custom_company, company_logo_b64="", api_key=""):
     """
     V80: Génère le rapport HTML spécifique du Profiler Prédictif
@@ -33768,8 +33793,8 @@ def generate_profiler_html(results_list, custom_company, company_logo_b64="", ap
         atypique = data.get('section_5_profil_atypique', {})
         futur = data.get('section_6_futur_proofing', {})
         crash = data.get('section_7_crash_test', {})
-        metiers_actuels = data.get('metiers_actuels', {})
-        metiers_futur = data.get('metiers_futur', {})
+        metiers_actuels = data.get('metiers_actuels') or {}
+        metiers_futur = data.get('metiers_futur') or {}
         synthese = data.get('synthese_profiler', {})
         
         # V80: Extraction des données de profil d'apprentissage et localisation
@@ -34129,78 +34154,78 @@ def generate_profiler_html(results_list, custom_company, company_logo_b64="", ap
         fit_groupe = fit.get('grand_groupe', 'N/A') if isinstance(fit, dict) else 'N/A'
         
         # Tableaux métiers actuels - V80: Plus de métiers avec justifications détaillées
-        metiers_parfaits = metiers_actuels.get('metiers_parfaits', [])
-        metiers_formation = metiers_actuels.get('metiers_possibles_avec_formation', [])
+        metiers_parfaits = _job_rows(metiers_actuels, 'metiers_parfaits')
+        metiers_formation = _job_rows(metiers_actuels, 'metiers_possibles_avec_formation')
         secteurs = metiers_actuels.get('secteurs_cibles', [])
         
         # V80: Tableau métiers parfaits (jusqu'à 5)
         metiers_table_rows = ""
         for m in metiers_parfaits[:5]:
-            score = m.get('match_score', 0)
-            tag_class = 'tag-hot' if score >= 90 else 'tag-emerging' if score >= 75 else 'tag-future'
-            tag_text = 'PARFAIT' if score >= 90 else 'FORT' if score >= 75 else 'POSSIBLE'
+            score = _job_score(m.get('match_score'))
+            tag_class = '' if score is None else 'tag-hot' if score >= 90 else 'tag-emerging' if score >= 75 else 'tag-future'
+            tag_text = '' if score is None else 'PARFAIT' if score >= 90 else 'FORT' if score >= 75 else 'POSSIBLE'
             justif = m.get('justification', 'N/A')
             metiers_table_rows += f'''
             <tr>
                 <td><strong>{m.get('titre', 'N/A')}</strong></td>
-                <td><span class="metier-tag {tag_class}">{score}%</span> <small style="color:#cbd5e1;">{tag_text}</small></td>
+                <td><span class="metier-tag {tag_class}">{_job_percent(score)}</span> <small style="color:#cbd5e1;">{tag_text}</small></td>
                 <td style="font-size:0.9em; line-height:1.4;">{justif}</td>
             </tr>'''
         
         # V80: Tableau métiers avec formation (jusqu'à 3)
         formation_table_rows = ""
         for m in metiers_formation[:3]:
-            score = m.get('match_potentiel', 0)
+            score = _job_score(m.get('match_potentiel'))
             gaps = ', '.join(safe_list(m.get('gap_skills')))
             temps = m.get('temps_formation', 'N/A')
             justif = m.get('justification', '')
             formation_table_rows += f'''
             <tr>
                 <td><strong>{m.get('titre', 'N/A')}</strong></td>
-                <td><span class="metier-tag tag-emerging">{score}%</span></td>
+                <td><span class="metier-tag tag-emerging">{_job_percent(score)}</span></td>
                 <td><span style="color:#f59e0b;">⏱️ {temps}</span></td>
                 <td style="font-size:0.85em;"><strong>Gaps:</strong> {gaps}<br><em>{justif}</em></td>
             </tr>'''
         
         # V80: Tableaux métiers futur avec plus de détails
-        metiers_2025 = metiers_futur.get('horizon_2025_2027', [])
-        metiers_2028 = metiers_futur.get('horizon_2028_2030', [])
-        metiers_ia = metiers_futur.get('metiers_ia_augmentes', [])
+        metiers_2025 = _job_rows(metiers_futur, 'horizon_2025_2027')
+        metiers_2028 = _job_rows(metiers_futur, 'horizon_2028_2030')
+        metiers_ia = _job_rows(metiers_futur, 'metiers_ia_augmentes')
         tendances = metiers_futur.get('tendances_sectorielles', [])
         
         futur_table_rows = ""
         # V80: Horizon 0–12 mois (jusqu'à 4 métiers avec justification)
         for m in metiers_2025[:4]:
-            compat = m.get('compatibilite', 0)
-            tag_class = 'tag-hot' if compat >= 85 else 'tag-emerging'
+            compat = _job_score(m.get('compatibilite'))
+            tag_class = '' if compat is None else 'tag-hot' if compat >= 85 else 'tag-emerging'
             justif = m.get('justification', m.get('description', 'N/A'))
             prereq = ', '.join(safe_list(m.get('prerequis')))
             futur_table_rows += f'''
             <tr>
                 <td><strong>{m.get('titre', 'N/A')}</strong></td>
                 <td><span class="metier-tag tag-emerging">0–12 mois</span></td>
-                <td><span class="metier-tag {tag_class}">{compat}%</span></td>
+                <td><span class="metier-tag {tag_class}">{_job_percent(compat)}</span></td>
                 <td style="font-size:0.9em;">{justif}<br><small style="color:#6C75C8;">📚 Prérequis: {prereq if prereq else 'Aucun'}</small></td>
             </tr>'''
         # V80: Horizon 12–36 mois (jusqu'à 3 métiers avec justification)
         for m in metiers_2028[:3]:
-            compat = m.get('compatibilite', 0)
-            tag_class = 'tag-hot' if compat >= 80 else 'tag-future'
+            compat = _job_score(m.get('compatibilite'))
+            tag_class = '' if compat is None else 'tag-hot' if compat >= 80 else 'tag-future'
             justif = m.get('justification', m.get('description', 'N/A'))
             evol = m.get('evolution_necessaire', '')
             futur_table_rows += f'''
             <tr>
                 <td><strong>{m.get('titre', 'N/A')}</strong></td>
                 <td><span class="metier-tag tag-future">12–36 mois</span></td>
-                <td><span class="metier-tag {tag_class}">{compat}%</span></td>
+                <td><span class="metier-tag {tag_class}">{_job_percent(compat)}</span></td>
                 <td style="font-size:0.9em;">{justif}<br><small style="color:#f472b6;">🔄 Évolution: {evol if evol else 'N/A'}</small></td>
             </tr>'''
         # V80: Métiers IA augmentés (jusqu'à 3 métiers avec justification)
         for m in metiers_ia[:3]:
-            compat = m.get('compatibilite', 0)
+            compat = _job_score(m.get('compatibilite'))
             justif = m.get('justification', m.get('description', 'N/A'))
             opportunite = m.get('opportunite', '')
-            compat_display = f'<span class="metier-tag tag-hot">{compat}%</span>' if compat > 0 else '<span class="metier-tag tag-ai">IA+</span>'
+            compat_display = _job_percent(compat)
             futur_table_rows += f'''
             <tr>
                 <td><strong>{m.get('titre', 'N/A')}</strong></td>
@@ -38212,9 +38237,9 @@ def fragment_text_with_spans(text, seed=None):
 
 def score_to_visual_only(score, width=150, show_number=False):
     """V80: Convertit un score en représentation visuelle UNIQUEMENT."""
+    score = _job_score(score)
     if score is None:
-        score = 50
-    score = max(0, min(100, int(score)))
+        return '<span>Non évalué</span>'
     if score >= 80:
         color = '#00B4B8'
         label = 'Excellent'
@@ -38227,8 +38252,7 @@ def score_to_visual_only(score, width=150, show_number=False):
     else:
         color = '#ef4444'
         label = 'À développer'
-    noise = random.uniform(-2, 2)
-    visual_width = max(5, min(100, score + noise))
+    visual_width = score
     number_display = f'<span style="font-size:0.85em;margin-left:8px;color:#666">{score}%</span>' if show_number else ''
     return f'''<div style="display:flex;align-items:center;gap:10px;">
         <div style="flex:1;max-width:{width}px;height:12px;background:#e5e7eb;border-radius:6px;overflow:hidden;">
@@ -38288,64 +38312,16 @@ def generate_candidate_html_v75_core(candidate_data, cv_name, custom_company=Non
     hard_skills = competences.get('hard_skills', [])[:8]
     soft_skills = competences.get('soft_skills', [])[:6]
     
-    metiers_actuels = data.get('metiers_actuels', {})
-    metiers_parfaits = metiers_actuels.get('metiers_parfaits', [])[:5]
-    metiers_formation = metiers_actuels.get('metiers_possibles_avec_formation', [])[:3]
+    metiers_actuels = data.get('metiers_actuels') or {}
+    metiers_parfaits = _job_rows(metiers_actuels, 'metiers_parfaits')[:5]
+    metiers_formation = _job_rows(metiers_actuels, 'metiers_possibles_avec_formation')[:3]
     
-    # V80 FIX: Extraction robuste des métiers futurs avec plusieurs sources possibles
-    metiers_futur = data.get('metiers_futur', {})
-    
-    # Si metiers_futur est vide, essayer d'autres clés possibles
-    if not metiers_futur or not metiers_futur.get('horizon_2025_2027'):
-        # Essayer depuis candidate_data directement
-        metiers_futur = candidate_data.get('metiers_futur', {})
-    
-    # Extraire les listes avec fallback
-    horizon_2025 = metiers_futur.get('horizon_2025_2027', [])[:4] if metiers_futur else []
-    horizon_2028 = metiers_futur.get('horizon_2028_2030', [])[:3] if metiers_futur else []
-    metiers_ia = metiers_futur.get('metiers_ia_augmentes', [])[:3] if metiers_futur else []
-    
-    # V80 FIX: Si toujours vide, générer des suggestions basées sur les métiers actuels
-    if not horizon_2025 and not horizon_2028 and metiers_parfaits:
-        # Générer des métiers futurs basés sur les métiers actuels
-        horizon_2025 = []
-        horizon_2028 = []
-        
-        for i, m in enumerate(metiers_parfaits[:3]):
-            titre_base = m.get('titre', 'Consultant')
-            # Créer des variantes "futur" de ces métiers
-            if i == 0:
-                horizon_2025.append({
-                    'titre': f"{titre_base} Senior / Lead",
-                    'compatibilite': 85,
-                    'description': f"Évolution naturelle vers plus de responsabilités en {titre_base}"
-                })
-                horizon_2028.append({
-                    'titre': f"Directeur {titre_base.split()[0]}",
-                    'compatibilite': 75,
-                    'description': f"Perspective de direction dans le domaine {titre_base}"
-                })
-            elif i == 1:
-                horizon_2025.append({
-                    'titre': f"{titre_base} Expert / Spécialiste",
-                    'compatibilite': 80,
-                    'description': f"Spécialisation approfondie en {titre_base}"
-                })
-            elif i == 2:
-                horizon_2025.append({
-                    'titre': f"Consultant {titre_base.split()[0]} IA",
-                    'compatibilite': 78,
-                    'description': f"Intégration de l'IA dans la pratique {titre_base}"
-                })
-        
-        # Ajouter des métiers IA génériques si compétences tech détectées
-        if any('tech' in str(hs).lower() or 'data' in str(hs).lower() or 'digital' in str(hs).lower() for hs in hard_skills):
-            if not metiers_ia:
-                metiers_ia = [
-                    {'titre': 'Expert IA & Automatisation', 'compatibilite': 70, 'description': 'Métier augmenté par l\'intelligence artificielle'},
-                    {'titre': 'Data-Driven Manager', 'compatibilite': 65, 'description': 'Management basé sur la donnée'}
-                ]
-    
+    # Ne pas attribuer de scores ou de métiers fictifs lorsque les horizons manquent.
+    metiers_futur = data.get('metiers_futur') or candidate_data.get('metiers_futur') or {}
+    horizon_2025 = _job_rows(metiers_futur, 'horizon_2025_2027')[:4]
+    horizon_2028 = _job_rows(metiers_futur, 'horizon_2028_2030')[:3]
+    metiers_ia = _job_rows(metiers_futur, 'metiers_ia_augmentes')[:3]
+
     synthese = data.get('synthese_profiler', {})
     # V80 FIX: Chercher les forces avec plusieurs clés possibles (forces_majeures, forces_cles, points_forts)
     forces_majeures = synthese.get('forces_majeures', []) or synthese.get('forces_cles', []) or data.get('points_forts', [])
@@ -38394,14 +38370,16 @@ def generate_candidate_html_v75_core(candidate_data, cv_name, custom_company=Non
     metiers_parfaits_html = ""
     for i, m in enumerate(metiers_parfaits):
         titre = m.get('titre', 'N/A')
-        score = m.get('match_score', 0)
+        score = _job_score(m.get('match_score'))
         justif = m.get('justification', '')
-        if score >= 90:
+        if score is None:
+            badge, badge_color = 'Non évalué', '#64748b'
+        elif score >= 90:
             badge, badge_color = '⭐ Parfaitement adapté', '#00B4B8'
         elif score >= 75:
             badge, badge_color = '✅ Très compatible', '#2E37A4'
         else:
-            badge, badge_color = '👍 Compatible', '#f59e0b'
+            badge, badge_color = 'À examiner', '#64748b'
         metiers_parfaits_html += f'''<div class="{cls['card']}" style="margin-bottom:12px;padding:16px;border-left:4px solid {badge_color};">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <strong style="font-size:1.1em;color:#1f2937;">{fragment_text_with_spans(titre, seed=i)}</strong>
@@ -38424,7 +38402,7 @@ def generate_candidate_html_v75_core(candidate_data, cv_name, custom_company=Non
     metiers_futur_html = ""
     for m in horizon_2025 + horizon_2028:
         titre = m.get('titre', 'N/A')
-        compat = m.get('compatibilite', 0)
+        compat = _job_score(m.get('compatibilite'))
         horizon = '0–12 mois' if m in horizon_2025 else '12–36 mois'
         emoji = '🚀' if m in horizon_2025 else '🔮'
         metiers_futur_html += f'''<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e5e7eb;">
@@ -38436,28 +38414,16 @@ def generate_candidate_html_v75_core(candidate_data, cv_name, custom_company=Non
     # V80 FIX: Ajouter les métiers IA augmentés
     for m in metiers_ia:
         titre = m.get('titre', 'N/A')
-        compat = m.get('compatibilite', 0)
+        compat = _job_score(m.get('compatibilite'))
         metiers_futur_html += f'''<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e5e7eb;">
             <span style="font-size:1.2em;">🤖</span>
             <div style="flex:1;"><strong>{titre}</strong><span style="color:#6b7280;font-size:0.85em;margin-left:8px;">(IA+)</span></div>
             {score_to_visual_only(compat, width=100)}
         </div>'''
     
-    # V80 FIX: Message par défaut amélioré si aucun métier futur
     if not metiers_futur_html:
-        metiers_futur_html = f'''
-        <div style="padding:15px;background:#fef3c7;border-radius:10px;border-left:4px solid #f59e0b;">
-            <p style="color:#92400e;margin:0 0 10px 0;font-weight:600;">📊 Évolutions possibles basées sur votre profil</p>
-            <p style="color:#78716c;margin:0;font-size:0.9em;">
-                Avec votre expérience de <strong>{xp} ans</strong> en tant que <strong>{niveau}</strong>, 
-                vos prochaines étapes naturelles incluent des postes à responsabilités accrues dans votre domaine 
-                ou une spécialisation technique approfondie.
-            </p>
-            <p style="color:#78716c;margin:10px 0 0 0;font-size:0.85em;">
-                💡 L'intégration de l'IA dans votre pratique professionnelle ouvre également de nouvelles perspectives.
-            </p>
-        </div>'''
-    
+        metiers_futur_html = '<p>Aucune projection métier renseignée.</p>'
+
     forces_html = ''.join([f'<li style="margin-bottom:8px;line-height:1.5;">{fragment_text_with_spans(str(f))}</li>' for f in forces_majeures]) if forces_majeures else '<li style="color:#6b7280;">Vos compétences techniques et relationnelles constituent vos principaux atouts professionnels.</li>'
     axes_html = ''.join([f'<li style="margin-bottom:8px;line-height:1.5;">{fragment_text_with_spans(str(a).capitalize())}</li>' for a in axes_developpement]) if axes_developpement else '<li>✨ Continuer à développer vos compétences actuelles</li>'
     
@@ -38465,7 +38431,7 @@ def generate_candidate_html_v75_core(candidate_data, cv_name, custom_company=Non
     soft_skills_html = ''.join([f'<span class="{cls["tag"]}" style="background:#D2F0F0;color:#0E6F72;padding:6px 12px;border-radius:20px;font-size:0.85em;margin:4px;">{fragment_text_with_spans(s)}</span>' for s in soft_skills]) if soft_skills else '<span style="color:#9ca3af;">Non détectées</span>'
     
     def get_bigfive_level(val):
-        if not val: return 50
+        if not val: return None
         val_str = str(val).upper()
         if 'TRÈS' in val_str or 'HAUT' in val_str or 'ÉLEVÉ' in val_str: return random.randint(78, 92)
         elif 'MOYEN' in val_str or 'MODÉRÉ' in val_str: return random.randint(45, 65)
