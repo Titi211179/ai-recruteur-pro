@@ -264,7 +264,7 @@ except ImportError:
 # ═══════════════════════════════════════════════════════════════════════════════
 # AUTEUR ET LICENCE
 # ═══════════════════════════════════════════════════════════════════════════════
-# Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7
+# Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus
 # Logiciel libre et gratuit — licence MIT, texte complet :
 #
 # MIT License
@@ -8563,7 +8563,7 @@ def generate_copyright_html(watermark):
     <div style="margin-top:30px; padding:15px; background:linear-gradient(135deg, #F9F9F5, #F1F0E9); border:1px solid #e2e8f0; border-radius:8px; font-size:0.75em; color:#64748b;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
-                <strong>NeuroProfiler V83</strong> — Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7<br>
+                <strong>NeuroProfiler V83</strong> — Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus<br>
                 <span style="font-size:0.9em;">Logiciel libre et gratuit (licence MIT) : copie, utilisation et modification autorisées</span>
             </div>
             <div style="text-align:right; font-family:monospace; font-size:0.85em;">
@@ -19517,7 +19517,7 @@ def page_premier_lancement():
                     _enregistrer_comptes()
                     _ouvrir_session(_nom)
                     st.rerun()
-        st.caption("Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7 — logiciel libre et gratuit (licence MIT)")
+        st.caption("Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus — logiciel libre et gratuit (licence MIT)")
 
 def login_page():
     """V80: Page de connexion + Panel Admin pour créer/gérer les utilisateurs"""
@@ -19679,14 +19679,14 @@ def login_page():
         st.markdown("""
         <div style="text-align: center; margin-top: 30px; color: #718096; font-size: 0.9em;">
             <p><strong>conçu par Thierry Djebouri</strong></p>
-            <p style="margin-top:10px; opacity:0.7;">4 semaines de codage avec Claude Opus 4.7 — logiciel libre et gratuit (licence MIT)</p>
+            <p style="margin-top:10px; opacity:0.7;">4 semaines de codage avec Claude Opus — logiciel libre et gratuit (licence MIT)</p>
         </div>
         """, unsafe_allow_html=True)
     
     # --- Footer ---
     st.markdown("""
     <div style="text-align:center; margin:10px auto 30px auto; color:#64748b; font-size:0.95em;">
-        <p>Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7 — logiciel libre et gratuit (licence MIT)</p>
+        <p>Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus — logiciel libre et gratuit (licence MIT)</p>
     </div>
     """, unsafe_allow_html=True)
     st.caption(V83_MENTION_APPLI)
@@ -39821,7 +39821,7 @@ def generate_profiler_html(results_list, custom_company, company_logo_b64="", ap
     
     <footer>
         <p>🔮 Le Profiler Prédictif - AI Recruiter Pro V83<br>
-        <span style="opacity:0.7;">créé par Thierry Djebouri avec Claude Opus 4.7 — logiciel libre (licence MIT)</span></p>
+        <span style="opacity:0.7;">créé par Thierry Djebouri avec Claude Opus — logiciel libre (licence MIT)</span></p>
     </footer>
     
     <script>
