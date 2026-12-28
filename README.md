@@ -4,7 +4,7 @@
 
 [**Page officielle de téléchargement et installation**](https://titi211179.github.io/ai-recruteur-pro/) · [Télécharger directement le ZIP](https://github.com/Titi211179/ai-recruteur-pro/archive/refs/heads/main.zip)
 
-**Gratuit et open source.** Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7.
+**Gratuit et open source.** Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus.
 
 Application Streamlit d'aide au recrutement : analyse de CV, comparaison avec une fiche de poste, préparation d'entretien et exports HTML. Interface en français.
 
