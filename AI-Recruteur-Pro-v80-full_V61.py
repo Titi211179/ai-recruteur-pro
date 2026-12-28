@@ -23990,6 +23990,96 @@ class V80PostProcessor:
 
 
 # --- V80: FONCTION PROFILER PRÉDICTIF ---
+def _profiler_cache_key(results, company, logo):
+    """Un nouveau contenu doit invalider le rapport même si le nom du CV est inchangé."""
+    import hashlib
+    return hashlib.sha256(repr((results, company, logo)).encode('utf-8')).hexdigest()
+
+
+def _normalize_profiler_data(data):
+    """Stabiliser les types renvoyés par les deux appels avant toute lecture."""
+    if not isinstance(data, dict) or not data:
+        return {"error": "Réponse Profiler vide ou de format inattendu."}
+    if 'error' in data:
+        return data
+
+    def texts(value):
+        if isinstance(value, str):
+            value = [value]
+        if not isinstance(value, list):
+            return []
+        return [s.strip() for s in value if isinstance(s, str) and s.strip()]
+
+    def rows(value, title=None):
+        if not isinstance(value, list):
+            return []
+        result = []
+        for item in value:
+            if title and isinstance(item, str):
+                item = {title: item}
+            if not isinstance(item, dict):
+                continue
+            row = {k: v for k, v in item.items() if v is not None}
+            if title and (not isinstance(row.get(title), str) or not row[title].strip()):
+                continue
+            for key in ('gap_skills', 'prerequis'):
+                if key in row:
+                    row[key] = texts(row[key])
+            result.append(row)
+        return result
+
+    data = {k: v for k, v in data.items() if v is not None}
+    for key in ('identite', 'profil_apprentissage', 'metiers_actuels', 'metiers_futur',
+                'synthese_profiler', 'section_1_audit_veracite', 'section_2_psychometrique',
+                'section_3_audit_cognitif', 'section_4_competences', 'section_5_profil_atypique',
+                'section_6_futur_proofing', 'section_7_crash_test'):
+        if key not in data:
+            continue
+        section = data[key]
+        if not isinstance(section, dict):
+            data.pop(key)
+            continue
+        data[key] = {k: v for k, v in section.items() if v is not None}
+    for section, keys in (
+        ('section_4_competences', ('hard_skills', 'soft_skills', 'langues', 'certifications',
+                                  'formations_diplomes', 'competences_cachees')),
+        ('synthese_profiler', ('forces_majeures', 'forces_cles', 'zones_vigilance', 'points_vigilance')),
+        ('metiers_actuels', ('secteurs_cibles',)),
+        ('metiers_futur', ('tendances_sectorielles',)),
+        ('section_1_audit_veracite', ('zones_floues',)),
+    ):
+        obj = data.get(section, {})
+        for key in keys:
+            if key in obj:
+                obj[key] = texts(obj[key])
+    for section, keys in (
+        ('metiers_actuels', ('metiers_parfaits', 'metiers_possibles_avec_formation')),
+        ('metiers_futur', ('horizon_2025_2027', 'horizon_2028_2030', 'metiers_ia_augmentes')),
+    ):
+        obj = data.get(section, {})
+        for key in keys:
+            if key in obj:
+                obj[key] = rows(obj[key], 'titre')
+    learning = data.get('profil_apprentissage', {})
+    if 'experience_par_domaine' in learning:
+        learning['experience_par_domaine'] = rows(learning['experience_par_domaine'])
+    for key in ('profil_apprenant', 'capacite_apprentissage', 'potentiel_reconversion'):
+        if key in learning and not isinstance(learning[key], dict):
+            learning.pop(key)
+    for obj, key, fields in (
+        (learning, 'potentiel_reconversion', ('domaines_accessibles', 'atouts_transferables')),
+        (learning, 'capacite_apprentissage', ('indices_detectes',)),
+        (data.get('section_6_futur_proofing', {}), 'impact_ia', ('competences_a_developper',)),
+    ):
+        if isinstance(obj.get(key), dict):
+            nested = obj[key].copy()
+            for field in fields:
+                if field in nested:
+                    nested[field] = texts(nested[field])
+            obj[key] = nested
+    return data
+
+
 def _professional_only(data):
     for key in ("section_2_psychometrique", "section_3_audit_cognitif"):
         data[key] = {}
@@ -24255,9 +24345,13 @@ RÉPONDS UNIQUEMENT AVEC LE JSON, SANS TEXTE AVANT OU APRÈS."""
         _truncated_1 = _check_llm_truncation(_msg_1, 'analyze_profiler_predictif [SOCLE 1/2]')
         
         _result_socle = _clean_and_parse_json(_collected_1)
-        if not _result_socle:
+        if not isinstance(_result_socle, dict) or not _result_socle:
             return {"error": "JSON invalide appel SOCLE", "raw": _collected_1[:500]}
         
+        _result_socle = _normalize_profiler_data(_result_socle)
+        if 'error' in _result_socle:
+            return _result_socle
+
         # Si pas d'extensions nécessaires → synthèse minimale et retour
         if not _needs_call2:
             if "synthese_profiler" not in _result_socle:
@@ -24320,10 +24414,12 @@ RÉPONDS UNIQUEMENT AVEC LE JSON, SANS TEXTE AVANT OU APRÈS."""
             
             _result_ext = _clean_and_parse_json(_collected_2)
             
-            if _result_ext and isinstance(_result_ext, dict):
+            if isinstance(_result_ext, dict) and _result_ext and 'error' not in _result_ext:
                 # V80-SPLIT: MERGE — fusionner extensions dans le socle
+                _extension_keys = {'section_5_profil_atypique', 'section_6_futur_proofing',
+                                   'section_7_crash_test', 'metiers_futur', 'synthese_profiler'}
                 for key, value in _result_ext.items():
-                    if key not in ('error', 'raw'):
+                    if key in _extension_keys and isinstance(value, dict):
                         _result_socle[key] = value
             else:
                 # Dégradation gracieuse: extensions échouées mais socle OK
@@ -24342,7 +24438,7 @@ RÉPONDS UNIQUEMENT AVEC LE JSON, SANS TEXTE AVANT OU APRÈS."""
                 "recommandation_globale": f"Socle analytique complet. Erreur appel extensions: {str(_e2)[:80]}"
             }
         
-        return _professional_only(_result_socle)
+        return _professional_only(_normalize_profiler_data(_result_socle))
         
     except json.JSONDecodeError as e:
         return {"error": f"JSON invalide: {str(e)[:100]}", "raw": _collected_1[:500] if '_collected_1' in dir() else ""}
@@ -34265,7 +34361,7 @@ def generate_profiler_html(results_list, custom_company, company_logo_b64="", ap
         # Impact IA
         impact_ia = futur.get('impact_ia', {})
         menace = impact_ia.get('menace_ou_augmente', 'N/A') if isinstance(impact_ia, dict) else 'N/A'
-        plasticite = futur.get('plasticite_cognitive', 50)
+        plasticite = _job_score(futur.get('plasticite_cognitive'))
         competences_dev = impact_ia.get('competences_a_developper', []) if isinstance(impact_ia, dict) else []
         horizon_obs = impact_ia.get('horizon_obsolescence', 'N/A') if isinstance(impact_ia, dict) else 'N/A'
         
@@ -34530,7 +34626,7 @@ def generate_profiler_html(results_list, custom_company, company_logo_b64="", ap
                 <div class="ia-impact-box">
                     <div class="ia-header">
                         <span class="ia-badge {ia_class}">{menace}</span>
-                        <span class="plasticite-badge">Plasticité Cognitive: {plasticite}/100</span>
+                        <span class="plasticite-badge">Plasticité cognitive · {str(plasticite) + "/100" if plasticite is not None else "Non évaluée"}</span>
                     </div>
                     <div class="ia-content">
                         <div class="ia-item">
@@ -47069,6 +47165,8 @@ Dark Triad Risk: {n_p.get('DARK_TRIAD_RISK', 'N/A')}%
                     status.update(label=f"✅ Profiler Prédictif terminé — {nb_cvs} CV(s) en {min_e}min{sec_e:02d}s", state="complete", expanded=False)
                 
                 # V80: Stocker les résultats
+                st.session_state.pop('profiler_html_cache', None)
+                st.session_state.pop('profiler_html_hash', None)
                 st.session_state.profiler_results = profiler_results
                 st.session_state.profiler_html_ready = True
                 
@@ -48189,7 +48287,7 @@ Dark Triad Risk: {n_p.get('DARK_TRIAD_RISK', 'N/A')}%
         
         # V80 FIX PERF: Cacher le rapport HTML dans session_state
         # Le rapport n'est régénéré QUE si les résultats changent
-        _profiler_hash = hashlib.md5(str([(r.get('cv_name',''), r.get('timestamp','')) for r in profiler_results]).encode()).hexdigest()
+        _profiler_hash = _profiler_cache_key(profiler_results, custom_company, company_logo_b64)
         _need_regen = (
             'profiler_html_cache' not in st.session_state 
             or st.session_state.get('profiler_html_hash') != _profiler_hash
@@ -48201,22 +48299,11 @@ Dark Triad Risk: {n_p.get('DARK_TRIAD_RISK', 'N/A')}%
                 html_profiler = generate_profiler_html(profiler_results, custom_company, company_logo_b64, api_key=api_key)
                 st.session_state.profiler_html_cache = html_profiler
                 st.session_state.profiler_html_hash = _profiler_hash
-            except TypeError as e:
-                import traceback
-                error_detail = traceback.format_exc()
-                st.error(f"⚠️ Erreur génération HTML (TypeError): {str(e)}")
-                st.code(error_detail[-500:], language="text")
-                html_profiler = f"<html><body><h1>Erreur de génération</h1><pre>{error_detail}</pre></body></html>"
-                st.session_state.profiler_html_cache = html_profiler
-                st.session_state.profiler_html_hash = _profiler_hash
-            except Exception as e:
-                import traceback
-                error_detail = traceback.format_exc()
-                st.error(f"⚠️ Erreur inattendue HTML: {str(e)}")
-                st.code(error_detail[-500:], language="text")
-                html_profiler = f"<html><body><h1>Erreur de génération</h1><pre>{error_detail}</pre></body></html>"
-                st.session_state.profiler_html_cache = html_profiler
-                st.session_state.profiler_html_hash = _profiler_hash
+            except Exception as exc:
+                st.session_state.pop('profiler_html_cache', None)
+                st.session_state.pop('profiler_html_hash', None)
+                html_profiler = None
+                st.error(f"Rapport recruteur indisponible ({type(exc).__name__}). Les résultats restent en session.")
         else:
             html_profiler = st.session_state.profiler_html_cache
         
@@ -48224,8 +48311,8 @@ Dark Triad Risk: {n_p.get('DARK_TRIAD_RISK', 'N/A')}%
         
         st.markdown("### 📥 Exporter le Rapport Profiler Complet")
         col_dl_html, col_dl_cand, col_clear = st.columns([2, 2, 1])
-        with col_dl_html:
-            st.download_button(
+        if html_profiler:
+            col_dl_html.download_button(
                 "📄 Rapport HTML Recruteur",
                 html_profiler,
                 f"{company_short}_Profiler_Predictif_{time.strftime('%Y%m%d_%H%M')}_REC.html",
