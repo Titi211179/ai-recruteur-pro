@@ -44952,7 +44952,7 @@ L'auteur n'a aucun accès à votre facture et ne paie rien.
 ---
 
 **💰 Coût API par CV (payé par vous à Anthropic) :**
-- **~$0.90 / CV** pour le pipeline complet (≈ 0.85€)
+- **0,30 à 0,90 $ / CV** pour le Profiler complet, 0,20 à 0,50 $ pour l'analyse Essentiel (estimations)
 - Le coût varie selon les modules activés et la longueur du CV
 
 **Le Profiler fonctionne en 2 couches :**
@@ -49082,7 +49082,7 @@ else:
                 value=_can_profiler_ia and st.session_state.v80_analyses_config.get('profiler_ia', True),
                 key="v80_chk_profiler_ia",
                 disabled=not _can_profiler_ia,
-                help="Analyse complète par Claude Sonnet — identité, psychométrie, audit véracité, métiers. ~30-40s/CV."
+                help="Analyse complète par Claude Sonnet — identité, psychométrie, audit véracité, métiers. 1 à 3 min/CV."
             )
         
         with col_ana2:
@@ -49092,14 +49092,14 @@ else:
                 value=_can_market and st.session_state.v80_analyses_config.get('market', True),
                 key="v80_chk_market",
                 disabled=not _can_market,
-                help="Analyse marché France — employabilité, entreprises cibles, salaire. ~10-15s/CV." + ("" if _can_market else f" 🔒 {PLAN_FEATURES[get_required_plan_for('analyse_marche')]['label']}")
+                help="Analyse marché France — employabilité, entreprises cibles, salaire. 1 à 2 min/CV." + ("" if _can_market else f" 🔒 {PLAN_FEATURES[get_required_plan_for('analyse_marche')]['label']}")
             )
             v80_do_portrait = st.checkbox(
                 feature_lock_label('portrait_llm', "🎭 Portrait LLM (API)"),
                 value=_can_portrait and st.session_state.v80_analyses_config.get('portrait_llm', True),
                 key="v80_chk_portrait",
                 disabled=not _can_portrait,
-                help="Synthèse narrative enrichie par LLM — portrait comportemental détaillé. ~15-20s/CV." + ("" if _can_portrait else f" 🔒 {PLAN_FEATURES[get_required_plan_for('portrait_llm')]['label']}")
+                help="Synthèse narrative enrichie par LLM — portrait comportemental détaillé. 1 à 3 min/CV." + ("" if _can_portrait else f" 🔒 {PLAN_FEATURES[get_required_plan_for('portrait_llm')]['label']}")
             )
         
         with col_ana3:

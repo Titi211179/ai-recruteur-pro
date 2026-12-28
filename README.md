@@ -73,6 +73,16 @@ Sans clé API, l'algorithme local fonctionne, mais pas les analyses par l'IA. La
 
 Pour lire les CV scannés avec l'OCR local, installez aussi Tesseract et Poppler (facultatif).
 
+## Coût et temps
+
+| Analyse, par CV | Coût estimé | Temps estimé |
+|---|---|---|
+| Algorithme local, sans IA | 0 $ | Moins de 2 s |
+| Analyse CV Essentiel (Opus 5.6) | 0,20 à 0,50 $ | 2 à 4 min |
+| Profiler avec tous les modules | 0,30 à 0,90 $ | 4 à 10 min |
+
+Estimations de décembre 2026, calculées et non mesurées. Faites un essai sur un seul CV avant d'en lancer beaucoup. [Détail et calcul pour 150 CV](https://titi211179.github.io/ai-recruteur-pro/).
+
 ## Réglages facultatifs
 
 | Variable d'environnement | Usage |

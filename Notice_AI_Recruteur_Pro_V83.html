@@ -546,7 +546,7 @@
             <span class="tip-i">⚡</span>
             <div class="tip-c">
                 <h4>Le recruteur reprend le contrôle</h4>
-                <p>Avant V83 : toutes les analyses (~60-80s/CV). Depuis V83 : vous choisissez. Juste le NeuroProfiler local ? 2s/CV. Rapport complet ? Activez tout.</p>
+                <p>Avant V83 : toutes les analyses (4 à 10 min par CV). Depuis V83 : vous choisissez. Juste le NeuroProfiler local ? 2s/CV. Rapport complet ? Activez tout.</p>
             </div>
         </div>
 
@@ -638,9 +638,9 @@
 
         <h3>💰 Coût API par CV (BYOK)</h3>
         <div class="cg">
-            <div class="cd"><div class="cd-i">🌱</div><h4>Essentiel : $0.35→0.80 / CV</h4><p>6 modules actifs. Modèle Sonnet 5.6. 10 CV Standard/mois.</p></div>
-            <div class="cd"><div class="cd-i">🚀</div><h4>Pro : $0.50→0.90 / CV</h4><p>9 modules actifs. Opus 5.6 + Sonnet 5.6. 50 CV Standard + 15 Profiler/mois.</p></div>
-            <div class="cd"><div class="cd-i">🏢</div><h4>Expert : $0.90→1.60 / CV</h4><p>16 modules actifs. Opus 5.6 + Sonnet 5.6. 150 CV Standard + 150 Profiler/mois.</p></div>
+            <div class="cd"><div class="cd-i">🌱</div><h4>Essentiel : 0,15 à 0,30 $ / CV</h4><p>6 modules actifs. Modèle Sonnet 5.6. 10 CV Standard/mois.</p></div>
+            <div class="cd"><div class="cd-i">🚀</div><h4>Pro : 0,15 à 0,50 $ / CV</h4><p>9 modules actifs. Opus 5.6 + Sonnet 5.6. 50 CV Standard + 15 Profiler/mois.</p></div>
+            <div class="cd"><div class="cd-i">🏢</div><h4>Expert : 0,20 à 0,90 $ / CV</h4><p>16 modules actifs. Opus 5.6 + Sonnet 5.6. 150 CV Standard + 150 Profiler/mois.</p></div>
         </div>
 
         <h3>📋 Les 3 Forfaits</h3>
@@ -1677,7 +1677,7 @@
         <div class="acc"><div class="acc-h">V83 — Portrait Standard intégré ?</div><div class="acc-b"><p>Le Portrait Profiler est désormais intégré directement dans le rapport HTML de l'onglet Standard. Plus besoin de basculer sur le Profiler. Activé automatiquement si le module Portrait LLM est coché.</p></div></div>
         <div class="acc"><div class="acc-h">V83 — Analyser la FdP seule ?</div><div class="acc-b"><p>Oui, V83 permet d'analyser uniquement la fiche de poste sans charger de CV. Utile pour valider la qualité avant publication.</p></div></div>
         <div class="acc"><div class="acc-h">V83 — C'est quoi le BYOK ?</div><div class="acc-b"><p>Bring Your Own Key. Vous créez un compte sur console.anthropic.com, générez une clé API, et la collez dans la sidebar. C'est vous qui payez directement Anthropic. L'auteur n'a aucun accès à votre consommation.</p></div></div>
-        <div class="acc"><div class="acc-h">V83 — Combien coûte l'API par CV ?</div><div class="acc-b"><p>Variable selon le plan : Essentiel $0.35→0.80 (6 modules), Pro $0.50→0.90 (9 modules), Expert $0.90→1.60 (16 modules). Le NeuroProfiler seul est gratuit (100% local). Sans clé API, seul le mode regex fonctionne (3 000+ marqueurs, 0€).</p></div></div>
+        <div class="acc"><div class="acc-h">V83 — Combien coûte l'API par CV ?</div><div class="acc-b"><p>Variable selon le plan : Essentiel 0,15 à 0,30 $, Pro 0,15 à 0,50 $, Expert 0,20 à 0,50 $ en analyse Essentiel et 0,30 à 0,90 $ en Profiler complet. Estimations de décembre 2026 : le coût exact est dans votre compte Anthropic. Le NeuroProfiler seul est gratuit (100% local). Sans clé API, seul le mode regex fonctionne (3 000+ marqueurs, 0€).</p></div></div>
         <div class="acc"><div class="acc-h">V83 — Comment fonctionne le test de charge ?</div><div class="acc-b"><p>Bouton 🩺 dans la sidebar. Envoie "Réponds OK" (5 tokens) à 6 modèles : Haiku 5.5, Sonnet 5.6, Opus 4.6, Opus 4.7, Opus 5.6, Fable 5.2. Affiche latence + état (🟢/🟡/🟠/🔴). Coût ~$0.004. Propose des fallbacks si un modèle est surchargé.</p></div></div>
         <div class="acc"><div class="acc-h">V83 — Score Authenticité CV, ça remplace le PIPO Detector ?</div><div class="acc-b"><p>Non, c'est complémentaire. PIPO détecte le langage flou et les incohérences (5 couches, 182+ marqueurs). Le Score Authenticité détecte le <strong>sur-tailoring IA</strong> : CV copié-collé depuis la JD, buzzwords ChatGPT, ghost skills, fraude PDF. Les deux scores sont indépendants.</p></div></div>
         <div class="acc"><div class="acc-h">V83 — Anti-fraude PDF détecte quoi exactement ?</div><div class="acc-b"><p>Texte blanc/invisible (rgb 255,255,255), micro-polices 1-2pt, mots-clés ATS cachés hors zone visible. Ce sont des techniques utilisées pour tromper les ATS automatiques. Le score fraude est intégré dans le Score Authenticité global.</p></div></div>
