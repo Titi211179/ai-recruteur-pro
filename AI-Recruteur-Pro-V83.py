@@ -664,8 +664,10 @@ def _af_classify_char(c, page_w, page_h, has_overlay, autogen_fonts, margin=_AF_
             elif len(color) == 1 and color[0] > _AF_WHITE_THRESHOLD: is_white = True
         elif isinstance(color, (int, float)) and color > _AF_WHITE_THRESHOLD: is_white = True
         if is_white: return 'WHITE'
-    if c.get('size', 12) < _AF_TINY_FONT_PT: return 'TINY'
-    if c.get('size', 12) < _AF_SMALL_FONT_PT: return 'SMALL_SUSPECT'
+    # Texte vertical (page tournée) : la taille annoncée est la largeur de la lettre, pas sa hauteur
+    taille = c.get('size', 12) if c.get('upright', True) else max(c.get('width', 12), c.get('height', 12))
+    if taille < _AF_TINY_FONT_PT: return 'TINY'
+    if taille < _AF_SMALL_FONT_PT: return 'SMALL_SUSPECT'
     if has_overlay:
         fname = c.get('fontname', '')
         clean = fname.split('+', 1)[-1] if '+' in fname else fname
@@ -745,6 +747,11 @@ def _af_calculate_fraud_score(char_stats, word_analysis, meta_analysis):
     if wc > 50: score += 40; reasons.append(f"🔴 {wc} caractères blancs cachés — probable keyword stuffing")
     elif wc > 10: score += 25; reasons.append(f"🟠 {wc} caractères blancs cachés — suspect")
     elif wc > 0: score += 10; reasons.append(f"🟡 {wc} caractères blancs détectés")
+    # Invisible (transparent, sous une image, couleur du fond)
+    ic = char_stats.get('INVISIBLE', 0)
+    if ic > 50: score += 40; reasons.append(f"🔴 {ic} caractères lus par la machine mais invisibles sur la page")
+    elif ic > 10: score += 25; reasons.append(f"🟠 {ic} caractères lus par la machine mais invisibles sur la page")
+    elif ic > 0: score += 10; reasons.append(f"🟡 {ic} caractères invisibles sur la page")
     # Tiny
     tc = char_stats.get('TINY', 0)
     if tc > 50: score += 35; reasons.append(f"🔴 {tc} caractères micro-police (<{_AF_TINY_FONT_PT}pt)")
@@ -793,6 +800,8 @@ def _af_calculate_fraud_score(char_stats, word_analysis, meta_analysis):
 def _v83_diag_antifraude(af, cv_name):
     """Ligne du tableau de diagnostic. Le score est rangé dans fraud_report."""
     rapport = af.get('fraud_report') if isinstance(af, dict) else None
+    if isinstance(rapport, dict) and rapport.get('level') == 'SCAN':
+        return ('🔒 Anti-Fraude PDF', '⏭️', 'Non contrôlable : CV en image (scan), aucun texte à vérifier')
     if isinstance(rapport, dict) and rapport.get('score') is not None:
         score = rapport['score']
         return ('🔒 Anti-Fraude PDF', '⚠️' if score >= 20 else '✅', f"Score de suspicion : {score}/100 (0 = propre)")
@@ -803,8 +812,8 @@ def _v83_diag_antifraude(af, cv_name):
 
 def _v83_fusionner_antifraude(pages):
     """Rapport unique pour tout le PDF. Avant, seule la première page comptait."""
-    if len(pages) < 2:
-        return pages[0] if pages else None
+    if not pages:
+        return None
     r = dict(pages[0])
     r['visible_text'] = '\n'.join(p['visible_text'] for p in pages)
     r['hidden_texts'], r['char_stats'] = {}, {}
@@ -819,39 +828,129 @@ def _v83_fusionner_antifraude(pages):
     r['word_analysis'] = _af_analyze_hidden_words(' '.join(r['hidden_texts'].values()), r['visible_text'])
     r['fraud_report'] = max([_af_calculate_fraud_score(r['char_stats'], r['word_analysis'], r['meta_analysis'])] + [p['fraud_report'] for p in pages],
                             key=lambda x: x['score'])
+    if sum(r['char_stats'].values()) < 50:
+        # Aucun texte à contrôler : « propre » serait faux
+        r['fraud_report'] = {'score': 0, 'level': 'SCAN', 'verdict': '⚪ NON CONTRÔLABLE — CV en image (scan), aucun texte à vérifier',
+                             'details': ["ℹ️ Le CV est une image : il ne peut pas contenir de texte caché lisible par la machine. Demandez le PDF d'origine en cas de doute."]}
+    elif not all(p.get('controle_visuel') for p in pages if p['char_stats']):
+        r['fraud_report'] = {**r['fraud_report'], 'details': r['fraud_report']['details'] + ['ℹ️ Contrôle visuel impossible sur une partie du PDF : le texte transparent ou masqué a pu échapper.']}
     return r
 
 
-def _v83_blancs_lisibles(page, blancs):
-    """Positions des caractères blancs posés sur un fond foncé ou coloré : on les voit, ce n'est pas du texte caché."""
-    if not blancs:
-        return set()
+import threading
+_V83_VERROU_PDFIUM = threading.Lock()  # pdfium ne supporte pas deux analyses en même temps
+
+
+def _v83_cle(c):
+    return (round(c.get('x0', 0), 1), round(c.get('top', 0), 1), c.get('text'), str(c.get('non_stroking_color')))
+
+
+def _v83_cadre(page):
+    """Partie de la page réellement affichée (x0, haut, x1, bas)."""
+    m, r = page.mediabox, page.cropbox or page.mediabox
+    c = (max(m[0], r[0]), max(m[1], r[1]), min(m[2], r[2]), min(m[3], r[3]))
+    return c if c[2] - c[0] > 10 and c[3] - c[1] > 10 else m
+
+
+def _v83_rendus(page, file_bytes):
+    """Trois images de la page : telle quelle, sans aucun texte, et avec le texte transparent rendu visible en rouge."""
+    import numpy as _np
+    import pypdfium2 as _pdfium
+    import pypdfium2.raw as _raw
+    ech = min(2.0, 2600 / max(float(page.width), float(page.height)))
+    with _V83_VERROU_PDFIUM:
+        doc = _pdfium.PdfDocument(file_bytes)
+        try:
+            pg = doc[page.page_number - 1]
+            def image():
+                return _np.asarray(pg.render(scale=ech).to_pil().convert('RGB')).astype('int16')
+            vue = image()
+            textes = list(pg.get_objects(filter=[_raw.FPDF_PAGEOBJ_TEXT], max_depth=15))
+            transparents = [o for o in textes if _raw.FPDFTextObj_GetTextRenderMode(o.raw) == _raw.FPDF_TEXTRENDERMODE_INVISIBLE]
+            for o in transparents:
+                _raw.FPDFPageObj_SetFillColor(o.raw, 255, 0, 0, 255)
+                _raw.FPDFTextObj_SetTextRenderMode(o.raw, _raw.FPDF_TEXTRENDERMODE_FILL)
+            revele = image() if transparents else vue
+            for o in textes:
+                _raw.FPDFTextObj_SetTextRenderMode(o.raw, _raw.FPDF_TEXTRENDERMODE_INVISIBLE)
+            return vue, image(), revele, ech
+        finally:
+            doc.close()
+
+
+def _v83_oeil_contre_machine(page, file_bytes, classer):
+    """Compare ce que l'œil voit à ce que la machine lit.
+
+    On dessine la page avec puis sans son texte : une lettre qui ne change rien à l'image est invisible,
+    quelle que soit l'astuce (transparente, sous une image, de la couleur du fond).
+    Renvoie (blancs lisibles, lettres invisibles), ou None si la page n'a pas pu être dessinée.
+    """
     try:
-        import numpy as _np
-        img = _np.asarray(page.to_image(resolution=144).original.convert('L'))
-    except Exception:
-        img = None
-    ech = 0 if img is None else img.shape[1] / float(page.width)
-    fonds = []
-    for r in list(page.rects) + list(page.curves):
-        coul = r.get('non_stroking_color')
-        coul = coul if isinstance(coul, (tuple, list)) else (coul,)
-        if r.get('fill') and coul and all(isinstance(v, (int, float)) for v in coul):
-            clair = 1 - max(0, min(1, sum(coul[:3]) / 3 + coul[3])) if len(coul) == 4 else sum(coul) / len(coul)
-            if clair < 0.8:
-                fonds.append((r['x0'], r['top'], r['x1'], r['bottom']))
-    lisibles = set()
-    for c in blancs:
-        if img is not None:
-            zone = img[max(0, int(c['top'] * ech)):int(c['bottom'] * ech) + 1, max(0, int(c['x0'] * ech)):int(c['x1'] * ech) + 1]
-            # Lettre blanche sur fond foncé : la plus grande partie de sa case est foncée
-            ok = zone.size > 0 and float((zone < 205).mean()) >= 0.4
+        vue, fond, revele, ech = _v83_rendus(page, file_bytes)
+    except Exception as e:
+        logging.warning(f"Contrôle visuel anti-fraude impossible : {type(e).__name__}")
+        return None
+    ox, oy = _v83_cadre(page)[:2]
+    def zone(img, c):
+        return img[max(0, int((c['top'] - oy) * ech)):int((c['bottom'] - oy) * ech) + 1,
+                   max(0, int((c['x0'] - ox) * ech)):int((c['x1'] - ox) * ech) + 1]
+    def couleur(c):
+        v = c.get('non_stroking_color')
+        v = v if isinstance(v, (tuple, list)) else (v,)
+        if not v or not all(isinstance(x, (int, float)) for x in v):
+            return None
+        if len(v) == 1:
+            return [v[0] * 255] * 3
+        if len(v) == 3:
+            return [x * 255 for x in v]
+        return [255 * (1 - x) * (1 - v[3]) for x in v[:3]] if len(v) == 4 else None
+
+    lisibles, invisibles, couche_scan, vus, total, douteux = set(), [], [], 0, 0, 0
+    precedent = None  # la ponctuation suit la lettre qui la précède
+    for c in page.chars:
+        cat = classer(c)
+        if cat not in ('VISIBLE', 'WHITE'):
+            continue
+        if not str(c.get('text', '')).isalnum():
+            if precedent == 'inv' and cat == 'VISIBLE':
+                invisibles.append(c)
+            elif precedent == 'lis' and cat == 'WHITE':
+                lisibles.add(_v83_cle(c))
+            continue
+        z, zf = zone(vue, c), zone(fond, c)
+        if not z.size or z.shape != zf.shape:
+            precedent = None
+            continue
+        if cat == 'WHITE':
+            # Lettre blanche : lisible si la plus grande partie de sa case est foncée
+            precedent = 'lis' if float((zf.mean(axis=2) < 205).mean()) >= 0.4 and int(abs(z - zf).max()) >= 16 else None
+            if precedent:
+                lisibles.add(_v83_cle(c))
+            continue
+        total += 1
+        coul = couleur(c)
+        confondu = coul is not None and float((abs(zf - coul).max(axis=2) >= 16).mean()) < 0.15
+        transparent = int(abs(zone(revele, c) - z).max()) >= 40
+        if int(abs(z - zf).max()) >= 16 and not confondu:
+            vus += 1
+            precedent = None
+            continue
+        precedent = 'inv'
+        encre = zf.mean(axis=2)
+        if transparent and float(encre.max() - encre.min()) > 80:
+            couche_scan.append(c)
         else:
-            x, y = (c['x0'] + c['x1']) / 2, (c['top'] + c['bottom']) / 2
-            ok = any(a <= x <= b2 and t <= y <= b1 for a, t, b2, b1 in fonds)
-        if ok:
-            lisibles.add((round(c['x0'], 1), round(c['top'], 1), c.get('text')))
-    return lisibles
+            invisibles.append(c)
+            douteux += not transparent
+    # Scan rendu sélectionnable : le texte transparent recouvre les mots imprimés sur l'image, c'est normal
+    if len(couche_scan) < 0.4 * max(1, total):
+        invisibles += couche_scan
+    n = sum(1 for c in invisibles if str(c.get('text', '')).isalnum())
+    # Moins de 5 lettres : bruit. Rien de visible alors que rien n'est transparent : police que le moteur
+    # ne sait pas dessiner, on ne conclut pas
+    if n < 5 or (vus < 100 and douteux > 0.6 * total):
+        invisibles = []
+    return lisibles, {_v83_cle(c) for c in invisibles}
 
 
 def analyze_pdf_antifraude(page, file_bytes=None):
@@ -859,11 +958,17 @@ def analyze_pdf_antifraude(page, file_bytes=None):
     w, h = float(page.width), float(page.height)
     has_overlay, autogen_fonts, visual_fonts = _af_detect_font_overlay(page)
     categories = _defaultdict_af(list)
-    lisibles = _v83_blancs_lisibles(page, [c for c in page.chars if _af_classify_char(c, w, h, has_overlay, autogen_fonts) == 'WHITE'])
+    ox, oy, bx, by = _v83_cadre(page)
+    def brute(c):
+        return _af_classify_char({**c, 'x0': c.get('x0', 0) - ox, 'top': c.get('top', 0) - oy}, bx - ox, by - oy, has_overlay, autogen_fonts)
+    controle = _v83_oeil_contre_machine(page, file_bytes, brute) if file_bytes and page.chars else None
+    lisibles, invisibles = controle or (set(), set())
     def categorie(c):
-        cat = _af_classify_char(c, w, h, has_overlay, autogen_fonts)
-        if cat == 'WHITE' and (round(c.get('x0', 0), 1), round(c.get('top', 0), 1), c.get('text')) in lisibles:
-            cat = _af_classify_char({**c, 'non_stroking_color': None}, w, h, has_overlay, autogen_fonts)
+        cat = brute(c)
+        if cat == 'WHITE' and _v83_cle(c) in lisibles:
+            return brute({**c, 'non_stroking_color': None})
+        if cat == 'VISIBLE' and _v83_cle(c) in invisibles:
+            return 'INVISIBLE'
         return cat
     for c in page.chars:
         categories[categorie(c)].append(c)
@@ -874,7 +979,7 @@ def analyze_pdf_antifraude(page, file_bytes=None):
     except:
         visible_text = ''.join([c['text'] for c in categories['VISIBLE']])
     hidden_texts = {}
-    for cat in ['OFF_PAGE', 'WHITE', 'TINY', 'SMALL_SUSPECT', 'EUROPASS']:
+    for cat in ['OFF_PAGE', 'WHITE', 'INVISIBLE', 'TINY', 'SMALL_SUSPECT', 'EUROPASS']:
         if categories[cat]:
             hidden_texts[cat] = ''.join([c['text'] for c in categories[cat]])
     all_hidden = ''.join(hidden_texts.values())
@@ -891,6 +996,7 @@ def analyze_pdf_antifraude(page, file_bytes=None):
         'fraud_report': fraud_report,
         'char_stats': char_stats,
         'word_analysis': word_analysis,
+        'controle_visuel': controle is not None,
         'meta_analysis': meta_analysis,
         'overlay_detected': has_overlay,
         'autogen_fonts': list(autogen_fonts),
@@ -947,11 +1053,12 @@ def render_antifraude_streamlit(_af_data, cv_name="CV"):
         'MEDIUM': {'icon': '🟠', 'color': '#f97316', 'bg': 'rgba(249,115,22,0.10)', 'border': 'rgba(249,115,22,0.4)', 'label': 'SUSPECT'},
         'LOW':    {'icon': '🟡', 'color': '#eab308', 'bg': 'rgba(234,179,8,0.10)',  'border': 'rgba(234,179,8,0.4)',  'label': 'ANOMALIES MINEURES'},
         'CLEAN':  {'icon': '🟢', 'color': '#00B4B8', 'bg': 'rgba(16,185,129,0.10)', 'border': 'rgba(16,185,129,0.4)', 'label': 'PROPRE'},
+        'SCAN':   {'icon': '⚪', 'color': '#94a3b8', 'bg': 'rgba(148,163,184,0.10)', 'border': 'rgba(148,163,184,0.4)', 'label': 'NON CONTRÔLABLE'},
     }
     _cfg = _level_config.get(_af_level, _level_config['CLEAN'])
     
     # Calcul totaux
-    _total_hidden = sum(_af_cs.get(k, 0) for k in ['OFF_PAGE', 'WHITE', 'TINY', 'SMALL_SUSPECT', 'EUROPASS'])
+    _total_hidden = sum(_af_cs.get(k, 0) for k in ['OFF_PAGE', 'WHITE', 'INVISIBLE', 'TINY', 'SMALL_SUSPECT', 'EUROPASS'])
     _total_all = max(1, sum(_af_cs.values()))
     _pct_hidden = round(_total_hidden / _total_all * 100, 1)
     _visible = _af_cs.get('VISIBLE', 0)
@@ -991,6 +1098,7 @@ def render_antifraude_streamlit(_af_data, cv_name="CV"):
         
         _detect_types = [
             ('WHITE',          '⚪ Texte blanc caché',       '#ef4444', 'ÉLEVÉ', 'Probable keyword stuffing — mots-clés invisibles'),
+            ('INVISIBLE',      '👁️ Texte invisible',         '#ef4444', 'ÉLEVÉ', "Lu par la machine, absent à l'œil : transparent, masqué ou couleur du fond"),
             ('TINY',           '🔬 Micro-police (<1.5pt)',   '#ef4444', 'ÉLEVÉ', "Texte invisible à l'œil nu"),
             ('SMALL_SUSPECT',  '📏 Police suspecte (1.5-3pt)','#f97316', 'MOYEN', 'Police très petite — potentiellement suspect'),
         ]
@@ -1386,7 +1494,7 @@ def v80_score_authenticite_cv(cv_text, jd_text, det_result=None, antifraude_data
     # AXE 2: DÉTECTION LANGAGE IA
     # ═══════════════════════════════════════════════════════════
     ai_result = _auth_detect_ai_patterns(cv_text)
-    ai_penalty = min(25, ai_result['score'])
+    ai_penalty = min(10, ai_result['score'])  # indice fragile : un humain au style convenu le déclenche aussi
     
     # ═══════════════════════════════════════════════════════════
     # AXE 3: COMPÉTENCES FANTÔMES
@@ -1466,7 +1574,7 @@ def v80_score_authenticite_cv(cv_text, jd_text, det_result=None, antifraude_data
             },
             'langage_ia': {
                 'penalty': ai_penalty,
-                'max': 25,
+                'max': 10,
                 'label': '🤖 Langage IA',
                 'details': ai_result,
             },
@@ -25379,7 +25487,7 @@ def extract_text_from_bytes(file_bytes, filename, api_key=None):
                     except:
                         pass
                 
-                if len(text_plumber.strip()) < 100 and HAS_PYPDF:
+                if len(text_plumber.strip()) < 100 and HAS_PYPDF and not (_antifraude_result or {}).get('hidden_texts'):
                     from pypdf import PdfReader
                     try:
                         reader = PdfReader(io.BytesIO(file_bytes))
@@ -37413,7 +37521,7 @@ def generate_profiler_html(results_list, custom_company, company_logo_b64="", ap
             _af_ats = _af_wa.get('ats_suspects', {})
             
             # Couleurs par niveau
-            _af_colors = {'HIGH': ('#ef4444', '#dc2626', 'rgba(239,68,68,'), 'MEDIUM': ('#f97316', '#ea580c', 'rgba(251,146,60,'), 'LOW': ('#eab308', '#ca8a04', 'rgba(234,179,8,'), 'CLEAN': ('#00B4B8', '#009093', 'rgba(16,185,129,')}
+            _af_colors = {'HIGH': ('#ef4444', '#dc2626', 'rgba(239,68,68,'), 'MEDIUM': ('#f97316', '#ea580c', 'rgba(251,146,60,'), 'LOW': ('#eab308', '#ca8a04', 'rgba(234,179,8,'), 'CLEAN': ('#00B4B8', '#009093', 'rgba(16,185,129,'), 'SCAN': ('#94a3b8', '#64748b', 'rgba(148,163,184,')}
             _af_c1, _af_c2, _af_c3 = _af_colors.get(_af_level, _af_colors['CLEAN'])
             
             # Lignes du tableau
@@ -37421,6 +37529,7 @@ def generate_profiler_html(results_list, custom_company, company_logo_b64="", ap
             
             _af_detect_types = [
                 ('WHITE', '⚪ Texte blanc caché', '#ef4444', '#fca5a5', 'ÉLEVÉ', 'Probable keyword stuffing — mots-clés invisibles'),
+                ('INVISIBLE', '👁️ Texte invisible', '#ef4444', '#fca5a5', 'ÉLEVÉ', "Lu par la machine, absent à l'œil : transparent, masqué ou couleur du fond"),
                 ('TINY', '🔬 Micro-police (&lt;1.5pt)', '#ef4444', '#fca5a5', 'ÉLEVÉ', 'Texte invisible à l\'œil nu'),
                 ('SMALL_SUSPECT', '📏 Police suspecte (1.5-3pt)', '#f97316', '#fdba74', 'MOYEN', 'Police très petite — potentiellement suspect'),
             ]
@@ -37443,7 +37552,7 @@ def generate_profiler_html(results_list, custom_company, company_logo_b64="", ap
                 _af_rows += f'<tr style="border-bottom:1px solid rgba(255,255,255,0.05);"><td style="padding:10px 12px; color:#C7CBED;">👻 Couche Europass</td><td style="padding:10px 12px; text-align:center; color:#6C75C8; font-weight:bold;">{_af_ep:,}</td><td style="padding:10px 12px; text-align:center;"><span style="background:#4650B8; color:#fff; padding:2px 8px; border-radius:10px; font-size:0.8em;">INFO</span></td><td style="padding:10px 12px; color:#C7CBED;">Données structurées du template — artefact technique</td></tr>'
             
             # Total
-            _af_total_hidden = sum(_af_cs.get(k, 0) for k in ['OFF_PAGE', 'WHITE', 'TINY', 'SMALL_SUSPECT', 'EUROPASS'])
+            _af_total_hidden = sum(_af_cs.get(k, 0) for k in ['OFF_PAGE', 'WHITE', 'INVISIBLE', 'TINY', 'SMALL_SUSPECT', 'EUROPASS'])
             _af_total_all = max(1, sum(_af_cs.values()))
             _af_pct = round(_af_total_hidden / _af_total_all * 100, 1)
             
@@ -37500,7 +37609,7 @@ def generate_profiler_html(results_list, custom_company, company_logo_b64="", ap
                 {_af_form_html}
                 <p style="color:#64748b; font-size:0.78em; margin-top:12px; font-style:italic;">
                     🔍 V83-ANTIFRAUDE — Analyse par décomposition des couches PDF (pdfplumber char-level).
-                    Détecte : blanc sur blanc, micro-police, hors-page, overlay template, métadonnées, annotations, mots-clés ATS cachés.
+                    Détecte : texte invisible à l'œil (blanc, transparent, masqué, couleur du fond), micro-police, hors-page, overlay template, métadonnées, annotations, mots-clés ATS cachés.
                     Score 0-20 = propre, 20-35 = artefact technique, 35-65 = suspect, 65+ = investigation recommandée.
                 </p>
             </div>'''
@@ -43796,7 +43905,7 @@ def generate_html_v35(df, results, company_ctx, candidate_ctx, jd_text, poste, h
                 _af_std_recovered = _af_std_data.get('recovered_formations', [])
                 _af_std_ats = _af_std_wa.get('ats_suspects', {})
                 
-                _af_std_colors = {'HIGH': ('#ef4444', '#dc2626'), 'MEDIUM': ('#f97316', '#ea580c'), 'LOW': ('#eab308', '#ca8a04'), 'CLEAN': ('#00B4B8', '#009093')}
+                _af_std_colors = {'HIGH': ('#ef4444', '#dc2626'), 'MEDIUM': ('#f97316', '#ea580c'), 'LOW': ('#eab308', '#ca8a04'), 'CLEAN': ('#00B4B8', '#009093'), 'SCAN': ('#64748b', '#475569')}
                 _af_std_c1, _af_std_c2 = _af_std_colors.get(_af_std_level, _af_std_colors['CLEAN'])
                 
                 # Lignes du tableau
@@ -43804,6 +43913,7 @@ def generate_html_v35(df, results, company_ctx, candidate_ctx, jd_text, poste, h
                 
                 for _dk, _dl, _dc, _dr, _di in [
                     ('WHITE', '⚪ Texte blanc caché', '#ef4444', 'ÉLEVÉ', 'Keyword stuffing'),
+                    ('INVISIBLE', '👁️ Texte invisible', '#ef4444', 'ÉLEVÉ', "Lu par la machine, absent à l'œil"),
                     ('TINY', '🔬 Micro-police (&lt;1.5pt)', '#ef4444', 'ÉLEVÉ', 'Texte invisible'),
                     ('SMALL_SUSPECT', '📏 Police suspecte (1.5-3pt)', '#f97316', 'MOYEN', 'Police très petite'),
                 ]:
@@ -43811,7 +43921,7 @@ def generate_html_v35(df, results, company_ctx, candidate_ctx, jd_text, poste, h
                     if _dv > 0:
                         _af_std_rows += f'<tr style="border-bottom:1px solid #e2e8f0; background:{_dc}08;"><td style="padding:8px; color:{_dc};">{_dl}</td><td style="padding:8px; text-align:center; color:{_dc}; font-weight:bold;">{_dv:,}</td><td style="padding:8px; text-align:center;"><span style="background:{_dc}; color:#fff; padding:2px 8px; border-radius:10px; font-size:0.8em;">{_dr}</span></td><td style="padding:8px; color:#6b7280;">{_di}</td></tr>'
                 
-                _af_std_total_hidden = sum(_af_std_cs.get(k, 0) for k in ['OFF_PAGE', 'WHITE', 'TINY', 'SMALL_SUSPECT', 'EUROPASS'])
+                _af_std_total_hidden = sum(_af_std_cs.get(k, 0) for k in ['OFF_PAGE', 'WHITE', 'INVISIBLE', 'TINY', 'SMALL_SUSPECT', 'EUROPASS'])
                 _af_std_total_all = max(1, sum(_af_std_cs.values()))
                 _af_std_pct = round(_af_std_total_hidden / _af_std_total_all * 100, 1)
                 

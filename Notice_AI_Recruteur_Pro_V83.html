@@ -797,19 +797,23 @@
         <h3>🔍 Anti-Fraude PDF — Détection Technique</h3>
         <p>Analyse le fichier PDF brut pour détecter les manipulations techniques :</p>
         <div class="cg">
-            <div class="cd"><div class="cd-i">👻</div><h4>Texte blanc / invisible</h4><p>Mots-clés en police blanche (rgb 255,255,255) ou transparente, invisibles à l'œil mais lus par les ATS.</p></div>
-            <div class="cd"><div class="cd-i">🔬</div><h4>Micro-polices (1-2pt)</h4><p>Texte en taille 1-2pt, illisible mais parsé par les systèmes automatiques.</p></div>
-            <div class="cd"><div class="cd-i">🏷️</div><h4>Mots-clés ATS cachés</h4><p>Liste de keywords professionnels injectés hors zone visible pour gonfler le matching.</p></div>
-            <div class="cd"><div class="cd-i">📄</div><h4>Métadonnées suspectes</h4><p>Templates Europass/Canva avec couches cachées dans les métadonnées PDF.</p></div>
+            <div class="cd"><div class="cd-i">👻</div><h4>Texte blanc / invisible</h4><p>Le programme dessine la page avec puis sans son texte. Un mot lu par la machine mais absent à l'œil est signalé : blanc sur blanc, transparent, caché sous une image, de la couleur du fond. Un nom blanc sur un bandeau foncé n'est pas signalé.</p></div>
+            <div class="cd"><div class="cd-i">🔬</div><h4>Micro-polices (moins de 3 pt)</h4><p>Moins de 1,5 pt : risque élevé. De 1,5 à 3 pt : risque moyen.</p></div>
+            <div class="cd"><div class="cd-i">🏷️</div><h4>Mots-clés ATS cachés</h4><p>Mots-clés de recrutement (Python, PMP, SAP…) trouvés dans le texte caché ou hors de la page, et mots cachés répétés 3 fois ou plus.</p></div>
+            <div class="cd"><div class="cd-i">📄</div><h4>Métadonnées suspectes</h4><p>Mots-clés, sujet trop long ou annotations dans les propriétés du PDF. La couche cachée des modèles Europass est reconnue et presque pas pénalisée.</p></div>
         </div>
         <table class="tbl">
             <thead><tr><th>Niveau</th><th>Score</th><th>Impact</th></tr></thead>
             <tbody>
-                <tr><td><span class="badge b-ok">🟢 LOW</span></td><td>0-2</td><td>RAS — CV propre</td></tr>
-                <tr><td><span class="badge b-wa">🟠 MEDIUM</span></td><td>3-5</td><td>Éléments suspects — vérifier</td></tr>
-                <tr><td><span class="badge b-cr">🔴 HIGH</span></td><td>6+</td><td>Fraude probable — pénalité score</td></tr>
+                <tr><td><span class="badge b-ok">🟢 PROPRE</span></td><td>0-19</td><td>Rien de notable</td></tr>
+                <tr><td><span class="badge b-in">🟡 ANOMALIES MINEURES</span></td><td>20-34</td><td>Souvent un défaut technique. Authenticité : -5 pts</td></tr>
+                <tr><td><span class="badge b-wa">🟠 SUSPECT</span></td><td>35-64</td><td>À vérifier en entretien. Authenticité : -15 pts</td></tr>
+                <tr><td><span class="badge b-cr">🔴 SUSPICION FORTE</span></td><td>65-100</td><td>Demander des explications. Authenticité : -25 pts</td></tr>
+                <tr><td><span class="badge b-in">⚪ NON CONTRÔLABLE</span></td><td>—</td><td>CV en image (scan) : aucun texte à vérifier</td></tr>
             </tbody>
         </table>
+        <p>Toutes les pages sont contrôlées. Le texte caché est retiré avant l'analyse : il ne gonfle pas la note. Le contrôle ne concerne que les PDF.</p>
+        <p><strong>Limites :</strong> le programme ne vérifie ni les diplômes, ni les employeurs, ni les dates auprès de leur source. Un mensonge bien écrit passe. Un score élevé est une question à poser, pas une preuve.</p>
 
         <h3>🎯 Score Authenticité CV — 5 Composantes (0 appel API)</h3>
         <p>Score de 0 à 100 (100 = authentique). 100% algorithmique, aucun appel API supplémentaire. Intégré dans le pipeline d'analyse standard.</p>
@@ -818,10 +822,10 @@
             <thead><tr><th>#</th><th>Composante</th><th>Max pénalité</th><th>Ce qu'il détecte</th></tr></thead>
             <tbody>
                 <tr><td><strong>1</strong></td><td>📐 Similarité CV ↔ JD</td><td>-40 pts</td><td>CV sur-taillé pour l'offre (cosine-like : unigrams, bigrams, séquences copiées). Seuils : &gt;90% coverage = -30pts, &gt;80% = -20pts</td></tr>
-                <tr><td><strong>2</strong></td><td>🤖 Détection langage IA</td><td>-25 pts</td><td>24 buzzwords FR/EN (<em>passionné par, force de proposition, orientation résultats, environnement dynamique</em>…), uniformité syntaxique, chiffres ronds, 5 patterns structurels IA</td></tr>
-                <tr><td><strong>3</strong></td><td>👻 Ghost Skills</td><td>-15 pts</td><td>Hard skills listées dans l'offre mais introuvables dans le CV (matching 3 niveaux : phrase exacte → mots significatifs → mot long en contexte)</td></tr>
-                <tr><td><strong>4</strong></td><td>📈 Indice d'inflation</td><td>-15 pts</td><td>Intègre indice_sincérité (1-10) et parcours_atypique (INCOHERENT/DESCENDANT). Sincérité ≤4 = -20pts</td></tr>
-                <tr><td><strong>5</strong></td><td>📄 Score Fraude PDF</td><td>-30 pts</td><td>Intègre le score anti-fraude PDF (texte blanc, micro-polices, mots-clés ATS cachés). HIGH = -25pts</td></tr>
+                <tr><td><strong>2</strong></td><td>🤖 Détection langage IA</td><td>-10 pts</td><td>24 buzzwords FR/EN (<em>passionné par, force de proposition, orientation résultats, environnement dynamique</em>…), uniformité syntaxique, chiffres ronds, 5 patterns structurels IA. Indice fragile, volontairement limité : un humain au style convenu peut le déclencher</td></tr>
+                <tr><td><strong>3</strong></td><td>👻 Ghost Skills</td><td>-15 pts</td><td>Compétences attribuées au candidat par l'IA mais sans trace dans le texte du CV (matching 3 niveaux : phrase exacte → mots significatifs → mot long en contexte)</td></tr>
+                <tr><td><strong>4</strong></td><td>📈 Indice d'inflation</td><td>-15 pts</td><td>Intègre indice_sincérité (1-10) et parcours_atypique (INCOHERENT/DESCENDANT). Sincérité ≤4 : pénalité maximale. Reprend l'avis donné par l'IA pendant l'analyse</td></tr>
+                <tr><td><strong>5</strong></td><td>📄 Score Fraude PDF</td><td>-30 pts</td><td>Reprend le score anti-fraude PDF (-5, -15 ou -25 pts), plus 2 pts par mot-clé caché (10 max)</td></tr>
             </tbody>
         </table>
 
@@ -836,12 +840,8 @@
             </tbody>
         </table>
 
-        <h3>📊 Validation — Discrimination Authentique vs IA</h3>
-        <div class="cg">
-            <div class="cd"><div class="cd-i">✅</div><h4>CV authentique + JD matching</h4><p>Score : <strong>92/100</strong> — Coverage 42%, 2 buzzwords, 0 pattern IA</p></div>
-            <div class="cd"><div class="cd-i">🤖</div><h4>CV IA + même JD matching</h4><p>Score : <strong>67/100</strong> — Coverage 50%, 9 buzzwords, 2 patterns IA</p></div>
-            <div class="cd"><div class="cd-i">🎯</div><h4>Delta discrimination</h4><p><strong>25 points</strong> d'écart sur profil matching, <strong>52 points</strong> sur profil non-lié</p></div>
-        </div>
+        <h3>📊 Tests réalisés</h3>
+        <p>Sur des PDF fabriqués pour l'essai : 16 pièges sur 16 repérés, et aucune alerte sur 14 CV normaux (bandeau foncé, photo de fond, texte gris, scan, page tournée ou rognée, export Word ou web). Aucune alerte non plus sur 65 pages de documents PDF ordinaires. Ces essais ne couvrent pas tous les logiciels de création de CV.</p>
 
         <h3>⚖️ Cadre Juridique (France)</h3>
         <div class="tip wa">
@@ -1549,7 +1549,7 @@
                 <tr><td>France Travail</td><td><span class="badge b-ok">Offres</span></td><td>Tous</td><td>Offres matchées</td></tr>
                 <tr><td>Bonne Boîte</td><td><span class="badge b-ok">Entreprises</span></td><td>Tous</td><td>Fiches entreprises</td></tr>
                 <tr><td>Standard</td><td><span class="badge b-pu">Analyse 360° FdP</span></td><td>RH</td><td>🆕 Diagnostic complet fiche de poste avec score et recommandations</td></tr>
-                <tr><td>Standard</td><td><span class="badge b-cr">Anti-Fraude PDF</span></td><td>RH</td><td>🆕 V83 : Détection texte blanc, micro-polices, mots-clés ATS cachés</td></tr>
+                <tr><td>Standard</td><td><span class="badge b-cr">Anti-Fraude PDF</span></td><td>RH</td><td>🆕 V83 : Détection du texte invisible à l'œil, micro-polices, mots-clés ATS cachés</td></tr>
                 <tr><td>Standard</td><td><span class="badge b-wa">Score Authenticité</span></td><td>RH</td><td>🆕 V83 : Score 0-100 avec 5 composantes (similarité, IA, ghost skills, inflation, fraude PDF)</td></tr>
             </tbody>
         </table>
@@ -1680,8 +1680,8 @@
         <div class="acc"><div class="acc-h">V83 — Combien coûte l'API par CV ?</div><div class="acc-b"><p>Variable selon le plan : Essentiel 0,15 à 0,30 $, Pro 0,15 à 0,50 $, Expert 0,20 à 0,50 $ en analyse Essentiel et 0,30 à 0,90 $ en Profiler complet. Estimations de décembre 2026 : le coût exact est dans votre compte Anthropic. Le NeuroProfiler seul est gratuit (100% local). Sans clé API, seul le mode regex fonctionne (3 000+ marqueurs, 0€).</p></div></div>
         <div class="acc"><div class="acc-h">V83 — Comment fonctionne le test de charge ?</div><div class="acc-b"><p>Bouton 🩺 dans la sidebar. Envoie "Réponds OK" (5 tokens) à 6 modèles : Haiku 5.5, Sonnet 5.6, Opus 4.6, Opus 4.7, Opus 5.6, Fable 5.2. Affiche latence + état (🟢/🟡/🟠/🔴). Coût ~$0.004. Propose des fallbacks si un modèle est surchargé.</p></div></div>
         <div class="acc"><div class="acc-h">V83 — Score Authenticité CV, ça remplace le PIPO Detector ?</div><div class="acc-b"><p>Non, c'est complémentaire. PIPO détecte le langage flou et les incohérences (5 couches, 182+ marqueurs). Le Score Authenticité détecte le <strong>sur-tailoring IA</strong> : CV copié-collé depuis la JD, buzzwords ChatGPT, ghost skills, fraude PDF. Les deux scores sont indépendants.</p></div></div>
-        <div class="acc"><div class="acc-h">V83 — Anti-fraude PDF détecte quoi exactement ?</div><div class="acc-b"><p>Texte blanc/invisible (rgb 255,255,255), micro-polices 1-2pt, mots-clés ATS cachés hors zone visible. Ce sont des techniques utilisées pour tromper les ATS automatiques. Le score fraude est intégré dans le Score Authenticité global.</p></div></div>
-        <div class="acc"><div class="acc-h">V83 — Différence entre les 3 forfaits ?</div><div class="acc-b"><p>Essentiel (gratuit) = analyse CV Standard via Sonnet 5.6, Big Five/RIASEC, contrôles qualité, portrait candidat. Pro (gratuit) = + anti-fraude PDF, authenticité, Profiler Prédictif IA, concordance, Dark Triad, HPI/TDAH/DYS, rapport individuel, Opus 5.6. Expert (gratuit) = tout illimité + Portrait LLM, PANAS/DASS/Stroop, §5/§6/§7, marché, compatibilité, portfolio ∞, executive summary, white-label, SIRENE, support dédié 24/7.</p></div></div>
+        <div class="acc"><div class="acc-h">V83 — Anti-fraude PDF détecte quoi exactement ?</div><div class="acc-b"><p>Tout texte lu par la machine mais invisible à l'œil : blanc, transparent, caché sous une image, de la couleur du fond. Aussi : polices de moins de 3 pt, texte hors de la page, mots-clés cachés, propriétés du PDF. Le score est repris dans le Score Authenticité. Il ne vérifie ni diplômes, ni employeurs, ni dates.</p></div></div>
+        <div class="acc"><div class="acc-h">V83 — Différence entre les 3 forfaits ?</div><div class="acc-b"><p>Essentiel (gratuit) = analyse CV Standard via Sonnet 5.6, Big Five/RIASEC, contrôles qualité, portrait candidat. Pro (gratuit) = + anti-fraude PDF, authenticité, Profiler Prédictif IA, concordance, Dark Triad, HPI/TDAH/DYS, rapport individuel, Opus 5.6. Expert (gratuit) = tout illimité + Portrait LLM, PANAS/DASS/Stroop, §5/§6/§7, marché, compatibilité, portfolio ∞, executive summary, white-label, SIRENE.</p></div></div>
         <div class="acc"><div class="acc-h">V83 — 5 tentatives de retry, c'est pas trop ?</div><div class="acc-b"><p>Non. Les surcharges Anthropic (erreur 529) sont fréquentes aux heures de pointe. 5 tentatives avec backoff exponentiel (10s→20s→40s→70s→80s = 220s max) permettent de passer la plupart des pics sans échec. Le test de charge en sidebar vous prévient avant de lancer.</p></div></div>
         <div class="acc"><div class="acc-h">V83 — Authentification multi-tenant ?</div><div class="acc-b"><p>Page de connexion avec sélection de profil et mot de passe hashé bcrypt. Chaque utilisateur a un plan (Essentiel/Pro/Expert), un tenant_id unique et un rôle (user/admin). Le panel admin permet de créer, modifier et supprimer des comptes. Limites par plan : 20 comptes Essentiel, 40 Pro, 50 Expert.</p></div></div>
         <div class="acc"><div class="acc-h">V83 — Réconciliation concordance, ça change quoi ?</div><div class="acc-b"><p>Quand le score concordance CV ↔ Profiler est &lt; 80%, un appel LLM chirurgical (~3-5s, ~$0.01) détecte et corrige les divergences. Le Profiler est patchté automatiquement (hard skills, langues, certifications manquantes). Le score passe typiquement de ~48% à &gt;90%. Kill switch configurable.</p></div></div>
