@@ -1,24 +1,8 @@
 """Plan de pratique prospectif, pas de probabilité de réussite individuelle."""
 import math, datetime, re, html
-from statistics import median
+from modeles import calibrate, stress, exercises
 
-def calibrate(obs):
-    # Chaque prédiction rétrospective n'utilise que les observations antérieures.
-    ratios=[]; base=[]; adjusted=[]
-    for estimate, actual in obs:
-        if not (0<estimate<=10000 and 0<actual<=10000):
-            raise ValueError('Durées historiques invalides.')
-        if len(ratios)>=3:
-            base.append(abs(actual-estimate))
-            adjusted.append(abs(actual-estimate*median(ratios)))
-        ratios.append(actual/estimate)
-    active=len(base)>=3 and sum(adjusted)<sum(base)
-    return dict(exemples=len(ratios),comparaisons=len(base),
-        erreur_brute_h=round(sum(base)/len(base),2) if base else None,
-        erreur_corrigee_h=round(sum(adjusted)/len(base),2) if base else None,
-        facteur=median(ratios) if active else 1.0,correction_active=active)
-
-def simulate(tasks,weekly,availability,coaching,autonomy,delay,uncertainty,observations=()):
+def simulate(tasks,weekly,availability,coaching,autonomy,delay,uncertainty,observations=(),variation=0):
     if not tasks or len(tasks)>40:raise ValueError('Prévoir de 1 à 40 objectifs.')
     if not (0<=weekly<=60 and 0<=availability<=100 and 0<=coaching<=weekly and 0<=autonomy<=100 and 0<=delay<=365 and 0<=uncertainty<=90):
         raise ValueError('Vérifier les hypothèses, notamment les heures accompagnées incluses dans le total.')
@@ -27,6 +11,7 @@ def simulate(tasks,weekly,availability,coaching,autonomy,delay,uncertainty,obser
     if not all(t['heures']>=0 and math.isfinite(t['heures']) for t in tasks):raise ValueError('Charges invalides.')
     load=sum(t['heures'] for t in tasks)*factor
     effective=(coaching+(weekly-coaching)*autonomy/100)*availability/100
+    sensitivity,draws=stress(load,weekly,availability,coaching,autonomy,delay,uncertainty,variation)
     now=datetime.date.today()
     scenarios=[]
     for name,mult in [('Charge basse',1-uncertainty/100),('Centrale',1),('Charge haute',1+uncertainty/100)]:
@@ -39,7 +24,7 @@ def simulate(tasks,weekly,availability,coaching,autonomy,delay,uncertainty,obser
         budget=effective*max(0,d-delay)/7
         checkpoints.append(dict(jalon='J+'+str(d),capacite_h=round(budget,1),reste_central_h=round(max(0,load-budget),1),
             objectifs_couverts=' · '.join(t['objectif'] for n,t in enumerate(tasks) if t['heures']==0 or sum(i['heures'] for i in tasks[:n+1])*factor<=budget) or 'aucun à ce stade'))
-    return dict(date=str(now),objectifs=tasks,hypotheses=dict(heures_par_semaine=weekly,disponibilite_pct=availability,
+    return dict(date=str(now),sensibilité=sensitivity,simulations=draws,objectifs=tasks,hypotheses=dict(heures_par_semaine=weekly,disponibilite_pct=availability,
         heures_accompagnees=coaching,rendement_autonome_pct=autonomy,delai_j=delay,variation_charge_pct=uncertainty,
         exemples_comparables=calibration['exemples'],ratio_median_applique=round(factor,4),capacite_hebdomadaire_h=round(effective,3)),
         scenarios=scenarios,jalons=checkpoints,calibration=calibration)
@@ -58,8 +43,23 @@ def inputs(lines,report):
         refs=[v['ref']+' · '+v['statut'] for v in report.get('lexique',[]) if name.casefold()==v['libelle'].casefold()]
         tasks.append(dict(objectif=name,heures=hours,validation=test,mentions=' / '.join(refs[:8]) or 'à documenter'))
     return tasks
+NOTE="La correction doit améliorer la majorité des écarts et rester utile sans son meilleur cas. Les quantiles simulent des variations triangulaires indépendantes de charge et de disponibilité autour des hypothèses saisies. Ce ne sont pas des délais garantis."
+NOTE_TEST="Intervalle bayésien central à 90 % sur le taux de réussite du seul exercice, sous hypothèse de stabilité et a priori uniforme. Aucun score de recrutement."
 def ui(report,token):
     import streamlit as st
+    if report.get('passerelles'):
+        with st.expander('Transferts à tester entre missions'):
+            st.caption('Mentions communes sur le CV. Vérifier la délimitation des missions et le transfert par un exercice inédit.')
+            st.dataframe(report['passerelles'],hide_index=True,width='stretch')
+    with st.expander('Suivi de mises en situation'):
+        st.caption('Exercices comparables et indépendants, ordre chronologique. 1 = critère atteint, 0 = non atteint. Séparer les essais différés et les contextes différents.')
+        trials=st.text_area('Nom du test | résultats',placeholder='Diagnostic | 0 1 0 1 1 0',key='trials60'+token,max_chars=3000)
+        try:
+            report['essais']=exercises(trials)
+            if report['essais']:
+                st.dataframe(report['essais'],hide_index=True,width='stretch')
+                st.caption(NOTE_TEST)
+        except ValueError as exc:st.warning(str(exc))
     with st.expander('Projection en poste · scénarios de pratique à 30, 90, 180 et 365 jours'):
         st.caption('Estimer la charge restante à partir d’une mise en situation. Les heures et le rendement sont des hypothèses modifiables. Les mentions du CV ne donnent aucun bonus.')
         lines=st.text_area('Un objectif par ligne, dans l’ordre de priorité',placeholder='Python | 24 | Automatiser un import avec gestion des erreurs\nSQL | 18 | Réussir trois jointures sur données inédites',key='plan59'+token,max_chars=4500)
@@ -71,6 +71,7 @@ def ui(report,token):
         auto=b.slider('Rendement supposé en autonomie (%)',0,100,75,key='s59'+token)
         delay=a.number_input('Jours avant le démarrage',0,365,0,key='d59'+token)
         spread=b.slider('Variation de charge à tester (± %)',0,90,25,key='v59'+token)
+        variation=st.slider('Variation de disponibilité (± points)',0,90,0,key='var60'+token)
         data=st.text_area('Historique facultatif du plus ancien au plus récent · heures prévues | heures réelles, un exercice comparable par ligne',key='obs59'+token,max_chars=2500)
         try:
             obs=[]
@@ -81,13 +82,13 @@ def ui(report,token):
                     obs.append((plan,actual))
         except ValueError:st.warning('Saisir deux durées positives par ligne, sans identité.');return
         try:
-            p=simulate(inputs(lines,report),weekly,avail,coach,auto,delay,spread,obs)
+            p=simulate(inputs(lines,report),weekly,avail,coach,auto,delay,spread,obs,variation)
         except ValueError as e:st.warning(str(e));return
         report['projection']=p
-        st.caption('Correction par le ratio médian réel/prévu si elle réduit l’erreur absolue moyenne sur au moins trois comparaisons chronologiques après trois exemples initiaux. Les scénarios ne sont pas des intervalles statistiques.')
+        st.caption(NOTE)
         st.json(p['hypotheses'],expanded=False)
         if obs:st.json(p['calibration'])
-        for k in ('objectifs','scenarios','jalons'):st.dataframe(p[k],hide_index=True,width='stretch')
+        for k in ('objectifs','scenarios','jalons','sensibilité','simulations'):st.dataframe(p[k],hide_index=True,width='stretch')
         st.info('Couverture en heures uniquement. Vérifier chaque acquis avec le test indiqué et réviser la charge restante.')
 def report_html(report):
     e=lambda v:html.escape(str(v),quote=True)
@@ -100,12 +101,19 @@ def report_html(report):
     for r in report.get('references',[]):
         s+='<p>Référence retenue · '+e(' · '.join([r['terme'],r['titre'],r['source'],r['url'],r['date']]))+(' · à réexaminer' if r['a_revoir'] else '')+'</p>'
     if s:s+='<p>Ces références renseignent le vocabulaire. Elles ne démontrent ni maîtrise ni expérience.</p>'
+    for key,note in [('passerelles','Mentions communes à vérifier en situation.'),('essais',NOTE_TEST)]:
+        if report.get(key):
+            s+='<h3>'+key.capitalize()+'</h3><p>'+note+'</p>'
+            for row in report[key]:
+                s+='<p>'+e(' · '.join(f'{k} = {v}' for k,v in row.items()))+'</p>'
     p=report.get('projection')
     if not p:return s
     s+='<h2>Projection de pratique au '+e(p['date'])+'</h2><p>Scénarios conditionnels en heures. Vérifier les acquis par les tests indiqués. Aucune probabilité individuelle.</p>'
     s+='<p>'+e(' · '.join(k+' = '+str(v) for k,v in p['hypotheses'].items()))+'</p>'
     s+='<p>Évaluation chronologique · '+e(' · '.join(k+' = '+str(v) for k,v in p['calibration'].items()))+'</p>'
-    for key in ('objectifs','scenarios','jalons'):
+    s+='<p>'+NOTE+'</p>'
+    for key in ('objectifs','scenarios','jalons','sensibilité','simulations'):
+        if not p.get(key):continue
         rows=p[key];s+='<h3>'+key.capitalize()+'</h3><table style="width:100%;text-align:left;color:#162d40"><tr>'+''.join('<th>'+e(k)+'</th>' for k in rows[0])+'</tr>'
         for row in rows:s+='<tr>'+''.join('<td>'+e(v if v is not None else 'indéterminé')+'</td>' for v in row.values())+'</tr>'
         s+='</table>'

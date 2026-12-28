@@ -1,1 +1,10 @@
 GROUPS = (('JavaScript', 'JS'), ('TypeScript', 'TS'), ('Kubernetes', 'K8s'), ('Machine Learning', 'ML', 'apprentissage automatique'), ('Amazon Web Services', 'AWS'), ('Natural Language Processing', 'NLP', 'traitement automatique du langage naturel'), ('Intelligence artificielle', 'IA', 'Artificial Intelligence', 'AI'), ('Ressources humaines', 'RH', 'Human Resources'), ('Bâtiment et travaux publics', 'BTP', 'Batiment et travaux publics'), ('Sauveteur secouriste du travail', 'SST'), ('Conception assistée par ordinateur', 'CAO'), ('Dessin assisté par ordinateur', 'DAO'), ('PostgreSQL', 'Postgres'), ('Power BI', 'PowerBI'), ('Gestion de maintenance assistée par ordinateur', 'GMAO'), ('Gestion technique centralisée', 'GTC'), ('Gestion technique du bâtiment', 'GTB'), ('Système d’information des ressources humaines', 'SIRH'), ('Python',), ('Java',), ('SQL',), ('NoSQL',), ('WordPress',), ('Excel',), ('AutoCAD',), ('Docker',), ('C++',), ('C#',), ('PowerShell',), ('Rust',), ('PHP',), ('React',), ('Soudure',), ('Élagage',), ('Charpente',), ('Maçonnerie',), ('Électricité',), ('Maintenance préventive',), ('Espaces verts',), ('Paysagiste',), ('Gestion de projet',), ('Taille des arbres',), ('Paie',), ('Comptabilité',), ('Recrutement',), ('Soins infirmiers',), ('Logistique',), ('Audit énergétique',), ('BIM', 'Building Information Modeling'), ('CVC', 'Chauffage ventilation climatisation'), ('QHSE', 'Qualité hygiène sécurité environnement'), ('PL', 'Poids lourd'), ('VAE', 'Validation des acquis de l’expérience'), ('Diplôme universitaire de technologie', 'DUT'), ('Brevet de technicien supérieur', 'BTS'))
+
+TECHNIQUE = (
+    ('CVC','HVAC'),('DCS','Système numérique de contrôle commande'),
+    ('Automatisme','Automatismes','Automation'),('SCADA',),('Instrumentation',),
+    ('Siemens PCS7','PCS 7','PCS7'),('TGBT',),('AMDEC','FMEA'),('CAPEX',),
+    ('Maintenance',),('Ventilation',),('Contrôle-commande',),('Incendie',),
+    ('P&ID','P and ID'),('Génie civil',),('Robotisation',),('Lean',),('Supervision',),
+    ('Gestion des risques',),('MODBUS',),('Reporting',),('Ingénierie',),
+)

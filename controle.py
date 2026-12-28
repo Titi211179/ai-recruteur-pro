@@ -1,6 +1,6 @@
-"""Contrôle documentaire local V59. Aucune notation de personne."""
+"""Contrôle documentaire local V60. Aucune notation de personne."""
 from pathlib import Path
-import veille, projection
+import veille, projection, parcours
 from functools import lru_cache
 from collections import defaultdict, Counter
 from datetime import date
@@ -104,7 +104,7 @@ def inspect_file(name,data):
                 for k,v in flags.items():notices.append(f'Page {p.number+1} · {k} ({v} caractères). Contrôler le rendu et la couche OCR.')
                 if not page:notices.append(f'Page {p.number+1} sans texte exploitable. Ajouter une transcription vérifiée.')
                 # Si aucun texte écarté, préserver la segmentation en lignes.
-                raw=p.get_text('text',sort=True) if not flags else '\n'.join(page)
+                raw=p.get_text('text',sort=True) if not any(n for k,n in flags.items() if not k.startswith('texte clair')) else '\n'.join(page)
                 lines.append(raw)
     elif suf=='.docx':
         import docx
@@ -160,7 +160,8 @@ def github(login):
         if len(rows)<100:break
     return 'GitHub public @'+login+' · '+date.today().isoformat(),'\n'.join(result),['Dépôts publics hors forks, parmi les 300 premiers. Les langages ne démontrent ni contribution personnelle ni maîtrise.']
 def analyze(documents,groups,extra=''):
-    custom=lexicon(groups,extra)
+    from vocabulaire import TECHNIQUE
+    custom=lexicon(list(groups)+list(TECHNIQUE),extra)
     report={'profiler':[],'entreprise':[],'sources':[],'questions':[],'technique':[],'faits':[],'lexique':[],'periodes':[],'recoupements':[]}
     seen={}; claims=defaultdict(list); mentions=defaultdict(list)
     def ask(reason,refs,question):
@@ -176,9 +177,12 @@ def analyze(documents,groups,extra=''):
         seen[digest]=src
         technical=name.startswith('GitHub public @') and bool(notes) and any(t.startswith('Dépôts publics') for t in notes)
         repeated=Counter()
+        mission=None
         for num,line in enumerate(text.splitlines(),1):
             line=line.strip()
-            if not line:continue
+            if not line:
+                mission=None
+                continue
             ref=f'{src} L{num}'
             if INVIS.search(line):report['technique'].append(ref+' · caractères de formatage invisibles. Vérifier le rendu.')
             clean=INVIS.sub('',unicodedata.normalize('NFKC',line))
@@ -193,6 +197,19 @@ def analyze(documents,groups,extra=''):
             if re.search(r'(?i)\b[a-z]+[а-я]+[a-z]*\b|\b[а-я]+[a-z]+',clean):
                 report['technique'].append(ref+' · lettres latines et cyrilliques dans un mot. Vérifier la transcription.')
             if not technical:
+                clean=parcours.dates(clean)
+                if parcours.HEADER.fullmatch(clean):
+                    mission=None
+                    continue
+                if pos==1:
+                    fields=[v.strip() for v in clean.split('|')]
+                    if len(fields)>1 or (clean.isupper() and len(clean)>8) or re.match(r'^.{1,55}\(.*?(?:ans?|mois)\)\s*[-—]',clean):
+                        mission=None
+                    if len(fields)>=3 and re.match(r'^(?:\d{2}/)?(?:19|20)\d{2}\b',fields[2]) and fields[1] and not FACT.match(clean):
+                        mission={'ref':ref,'rôle':fields[1][:95],'lignes':[]}
+                        report.setdefault('missions',[]).append(mission)
+                    if mission and len(mission['lignes'])<7:
+                        mission['lignes'].append(ref)
                 for m in SPAN.finditer(clean):
                     a,b=m.groups(); start=month(a); end=month(b,True)
                     row=dict(ref=ref,extrait=line[:320],periode=m.group())
@@ -229,7 +246,9 @@ def analyze(documents,groups,extra=''):
                         record=dict(ref=ref,rubrique=kind,objet=entity,valeur=fields[-1],extrait=line)
                         report['faits'].append(record)
                         claims[(kind,tuple(norm(x) for x in fields[:-1]))].append(record)
-            for part in re.split(r'[;!?•]|\.(?=\s)|\b(?:mais|but|cependant|however)\b',clean,flags=re.I):
+            # Une rubrique négative garde sa portée sur la liste qui suit.
+            clean=re.sub(r'\s+:',':',clean)
+            for part in re.split(r'[;!?•]|(?<!sans)(?<!pas)(?<!aucune)(?<!expérience)(?<!maîtrise)(?<!compétence)(?<!compétences)(?<!connaissance)(?<!acquérir)(?<!apprendre):(?=\s)|\.(?=\s)|\b(?:mais|but|cependant|however)\b',clean,flags=re.I):
                 for kind,code,label,status in find_terms(part,custom):
                     row=dict(ref=ref,type=kind,code=code,libelle=label,statut='indice dépôt' if technical else status,extrait=line[:400])
                     report['lexique'].append(row)
@@ -247,13 +266,14 @@ def analyze(documents,groups,extra=''):
         if pos and neg:ask('Mention et négation · '+pos[0]['libelle'],[pos[0],neg[0]],'Quel était le niveau réel et à quelle date ? Vérifier la portée de la négation.')
         elif pos and len({r['ref'].split()[0] for r in pos})>1:
             report['recoupements'].append(dict(objet=pos[0]['libelle'],constat='Mention commune, indépendance à vérifier',refs=list(dict.fromkeys(r['ref'] for r in pos))))
+    report['passerelles']=parcours.bridges(report)
     return report
 
 def html_report(report):
     if not report:return ''
     esc=lambda x:html.escape(str(x),quote=True)
     parts=['<section style="font:15px/1.5 system-ui;background:white;color:#162d40;padding:22px;border:1px solid #a9bfca;border-radius:12px;overflow-wrap:anywhere">',
-           '<h2>Vérification documentaire · V59</h2>',
+           '<h2>Vérification documentaire · V60</h2>',
            '<p>Les extraits permettent de retrouver les déclarations. Une répétition ne garantit pas leur exactitude. Les écarts appellent une clarification. Les activités parallèles et les reconversions ne sont pas pénalisées.</p>']
     for src in report['sources']:parts.append(f"<p>{esc(src['id'])} · {esc(src['nom'])} · {esc(src['empreinte'])}</p>")
     parts.append('<h3>Questions à poser</h3>')
@@ -289,7 +309,7 @@ def render(report,token):
 
 def panel(name,cv,groups,token,primary=None):
     import streamlit as st
-    st.subheader('Vérification documentaire · V59')
+    st.subheader('Vérification documentaire · V60')
     st.text(name)
     st.caption('Traitement local. Joindre uniquement les éléments professionnels nécessaires, attribués à cette personne. Ne pas importer de dossier médical ou de contenu privé. Les pièces ne sont pas envoyées à Claude.')
     docs=st.file_uploader('Attestations, autre CV, extrait professionnel, portfolio ou justificatifs',type=['pdf','docx','txt','md','csv'],accept_multiple_files=True,key='pieces'+token)

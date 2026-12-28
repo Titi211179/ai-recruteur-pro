@@ -3,7 +3,7 @@ from pathlib import Path
 import ast, re, csv
 from datetime import datetime
 root=Path(__file__).parent
-src=(root/'AI-Recruteur-Pro-v80-full_V59.py').read_text(encoding='utf8')
+src=(root/'AI-Recruteur-Pro-v80-full_V60.py').read_text(encoding='utf8')
 tree=ast.parse(src)
 names={'CVSkillEvidence','V80PostProcessor','calculate_job_match_score','calculate_matching_percentages','v80_apply_patches'}
 nodes=[n for n in tree.body if getattr(n,'name',None) in names]

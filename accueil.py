@@ -4,7 +4,7 @@ import controle
 from vocabulaire import GROUPS
 import hashlib
 st.set_page_config(page_title='AI Recruteur Pro · Vérification',layout='wide')
-st.caption('AI RECRUTEUR PRO   /   V80 · V59')
+st.caption('AI RECRUTEUR PRO   /   V80 · V60')
 st.title('Contrôler un parcours professionnel')
 st.write('Comparer un CV aux pièces disponibles. Le nombre de métiers, les périodes sans activité et les missions simultanées ne génèrent aucune pénalité.')
 if 'epoch58' not in st.session_state:st.session_state.epoch58=0
