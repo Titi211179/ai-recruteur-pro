@@ -44748,6 +44748,7 @@ Score comportemental non évalué. Pour enrichir l'analyse :
 
 else:
     # === ONGLET PROFILER ===
+    controle58.exemple_profiler_public()
     # V8: Feature gate — Profiler Prédictif requis plan Pro+
     if not has_feature('profiler_predictif'):
         st.markdown("""

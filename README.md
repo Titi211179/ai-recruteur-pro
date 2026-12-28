@@ -10,6 +10,8 @@ V60 repère les passerelles entre missions, compare trois estimations de charge 
 
 Application Streamlit d'aide au recrutement : analyse de CV, comparaison avec une fiche de poste, préparation d'entretien et exports HTML. Interface en français.
 
+[**Télécharger le rapport Profiler V61 de Thierry Djebouri (PDF, 3 pages)**](https://titi211179.github.io/ai-recruteur-pro/Profiler_Thierry_Djebouri_V61.pdf) · [Afficher sur GitHub](Profiler_Thierry_Djebouri_V61.pdf)
+
 ## Fonctions
 
 - Lecture de CV PDF et Word, avec OCR en option

@@ -381,3 +381,16 @@ def link_profiler(report,proofs,canonical):
         rows.append(dict(competence=p['skill'],CV=p['status'],recoupement=note,references=[v['ref'] for v in match]))
     report['profiler']=rows
     report['termes_a_preciser']=[x['competence'] for x in rows if x['CV']!='mention' and x['recoupement']=='Pas de confirmation supplémentaire']
+
+
+def exemple_profiler_public():
+    """Exemple public fixe, indépendant des dossiers chargés dans la session."""
+    import streamlit as st
+    pdf = ROOT / "Profiler_Thierry_Djebouri_V61.pdf"
+    if pdf.is_file():
+        st.download_button(
+            "Télécharger le rapport Profiler de Thierry Djebouri (PDF)",
+            data=pdf.read_bytes(), file_name=pdf.name, mime="application/pdf",
+            key="exemple_public_profiler_v61", on_click="ignore",
+            help="Exemple public du Profiler local V61, 3 pages. Aucun CV de la session n’est inclus."
+        )
