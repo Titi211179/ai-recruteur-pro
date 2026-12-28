@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Recruteur Pro : analyse de CV, gratuite et open source</title>
+<meta name="description" content="Programme gratuit et open source d'aide au recrutement, créé par Thierry Djebouri. Analyse de CV, comparaison avec une fiche de poste et préparation d'entretien.">
+<meta property="og:title" content="AI Recruteur Pro : analyse de CV, gratuite et open source">
+<meta property="og:description" content="Programme gratuit et open source d'aide au recrutement, créé par Thierry Djebouri. Analyse de CV, comparaison avec une fiche de poste et préparation d'entretien.">
+<style>
+  :root { --fond:#f6f8fa; --carte:#fff; --texte:#17212b; --doux:#52606d; --trait:#d5dde5; --accent:#4f46e5; --sur:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --fond:#0c1117; --carte:#141b23; --texte:#e9eff5; --doux:#a3b1bf; --trait:#2a3542; --accent:#a5b4fc; --sur:#08131a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--texte); font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:46rem; margin:0 auto; padding:clamp(2rem,7vw,5rem) 1.25rem 3rem; }
+  h1 { font-size:clamp(2.1rem,7vw,3.3rem); line-height:1.08; letter-spacing:-.02em; margin:0 0 1rem; text-wrap:balance; }
+  h2 { font-size:1.3rem; margin:3rem 0 .75rem; }
+  p { margin:0 0 1rem; }
+  .intro { font-size:1.2rem; color:var(--doux); max-width:38rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:.75rem; margin:2rem 0 1rem; }
+  .actions a { padding:.75rem 1.25rem; border:1px solid var(--accent); border-radius:8px; color:var(--accent); font-weight:600; text-decoration:none; }
+  .actions a.fort { background:var(--accent); color:var(--sur); }
+  .actions a:hover { text-decoration:underline; }
+  a { color:var(--accent); }
+  a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  li { margin-bottom:.5rem; } ul,ol { padding-left:1.3rem; margin:0; }
+  code { font-size:.95em; overflow-wrap:anywhere; }
+  h3 { font-size:1.05rem; margin:1.75rem 0 .5rem; }
+  .tableau { overflow-x:auto; margin:0 0 1rem; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; }
+  th, td { padding:.5rem .75rem .5rem 0; border-bottom:1px solid var(--trait); text-align:left; vertical-align:top; }
+  td code { overflow-wrap:normal; white-space:nowrap; }
+  footer { margin-top:3.5rem; padding-top:1.25rem; border-top:1px solid var(--trait); color:var(--doux); font-size:.95rem; }
+.exemple {border:1px solid var(--trait);background:var(--carte);padding:1.25rem;border-radius:12px;margin-top:1.5rem}
+.exemple h2 {margin-top:0}
+.exemple .actions {margin:1rem 0 .6rem}
+.exemple small {color:var(--doux)}
+@media(max-width:520px){.actions a{width:100%;text-align:center;padding:.7rem .55rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>AI Recruteur Pro V80</h1>
+<p class="intro">Un programme gratuit et open source d'aide au recrutement. Il vérifie les CV, les compare à une fiche de poste, prépare l'entretien et projette des scénarios d'avenir pour le candidat et l'entreprise.</p>
+<p><strong>Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7.</strong></p>
+<div class="actions">
+<a class="fort" href="https://github.com/Titi211179/ai-recruteur-pro/archive/refs/heads/main.zip" data-goatcounter-click="telechargement-ai-recruteur" data-goatcounter-title="Télécharger le programme">Télécharger le programme V80 (ZIP)</a>
+<a href="Notice_AI_Recruteur_Pro_V80.html" data-goatcounter-click="notice-ai-recruteur" data-goatcounter-title="Lire la notice">Lire la notice</a>
+<a href="https://github.com/Titi211179/ai-recruteur-pro" data-goatcounter-click="github-ai-recruteur" data-goatcounter-title="Voir le code sur GitHub">Voir le code sur GitHub</a>
+</div>
+
+<h2>Ce qu'il fait</h2>
+<ul>
+<li>Il analyse les CV PDF et Word et les compare à votre fiche de poste.</li>
+<li>Il repère les incohérences, le texte caché et les compétences sans preuve.</li>
+<li>Il propose des questions d'entretien adaptées au candidat.</li>
+<li>Il croise un algorithme local et l'IA Claude, puis signale leurs désaccords.</li>
+</ul>
+<h2>À jour avec les derniers modèles Claude</h2>
+<p>Mise à jour de décembre 2026 : les analyses utilisent les dernières versions d'Opus, de Sonnet et de Haiku.</p>
+<ul>
+<li><strong>Opus 5.6</strong> : analyse principale des CV, choisi par défaut.</li>
+<li><strong>Sonnet 5.6</strong> : mode Profiler, portraits, marché de l'emploi et fiches de poste.</li>
+<li><strong>Haiku 5.5</strong> : lecture et classement rapides des CV.</li>
+</ul>
+<p style="margin-top:1rem">Pour l'analyse principale, vous pouvez choisir un autre modèle dans le menu, dont <strong>Fable 5.2</strong>, le plus puissant mais aussi le plus cher.</p>
+<h2>Coût et temps par CV</h2>
+<p>Le programme est gratuit. Seules les analyses par l'IA sont payantes : Anthropic les facture sur votre clé.</p>
+<div class="tableau"><table>
+<thead><tr><th>Analyse</th><th>Coût estimé</th><th>Temps indicatif</th></tr></thead>
+<tbody>
+<tr><td>Algorithme local, sans IA</td><td>0 $</td><td>Environ 2 s</td></tr>
+<tr><td>Analyse CV Essentiel</td><td>0,20 à 0,70 $</td><td>15 à 30 s</td></tr>
+<tr><td>Profiler avec tous les modules</td><td>0,50 à 1,20 $</td><td>60 à 80 s</td></tr>
+</tbody>
+</table></div>
+<h3>Temps pour 150 et 300 CV</h3>
+<div class="tableau"><table>
+<thead><tr><th>Analyse</th><th>150 CV</th><th>300 CV</th></tr></thead>
+<tbody>
+<tr><td>Algorithme local, sans IA</td><td>Environ 5 min</td><td>Environ 10 min</td></tr>
+<tr><td>Analyse CV Essentiel</td><td>40 min à 1 h 15</td><td>1 h 15 à 2 h 30</td></tr>
+<tr><td>Profiler avec tous les modules</td><td>2 h 30 à 3 h 20</td><td>5 h à 6 h 40</td></tr>
+</tbody>
+</table></div>
+<p>Les CV sont analysés l'un après l'autre. Le programme accepte jusqu'à 150 CV par analyse : pour 300 CV, lancez-en deux. Laissez l'ordinateur allumé et l'onglet ouvert.</p>
+<h3>D'où viennent ces chiffres</h3>
+<p>Les coûts sont calculés avec les prix d'Anthropic de décembre 2026. Les temps datent d'avant le passage aux nouveaux modèles, qui réfléchissent avant de répondre : l'analyse peut être plus longue. Le coût et le temps varient selon la longueur du CV, les modules et le modèle choisis. Avec Fable 5.2, l'analyse principale coûte environ deux fois plus cher.</p>
+<h2>Ce qu'il faut installer</h2>
+<h3>À installer vous-même</h3>
+<ul>
+<li><a href="https://www.python.org/downloads/">Python 3.11 ou plus récent</a>. Sur Windows, cochez « Add Python to PATH » pendant l'installation.</li>
+<li>Un navigateur récent : Chrome, Edge ou Firefox, par exemple.</li>
+<li>Une connexion Internet, pour l'installation et pour les analyses par l'IA.</li>
+<li>Une <a href="https://platform.claude.com">clé API Claude</a>, facturée à l'usage par Anthropic. Sans clé, seul l'algorithme local fonctionne.</li>
+</ul>
+<h3>Facultatif, pour lire les CV scannés</h3>
+<ul>
+<li><a href="https://tesseract-ocr.github.io/tessdoc/Installation.html">Tesseract</a>, avec la langue française : il lit le texte dans les images.</li>
+<li><a href="https://poppler.freedesktop.org/">Poppler</a> : il sert de solution de secours pour convertir les PDF en images.</li>
+</ul>
+<h3>Installé automatiquement</h3>
+<p>Au premier lancement, <code>lancer.bat</code> ou <code>lancer.sh</code> installe ces 14 bibliothèques Python dans le dossier du programme. Vous n'avez rien à faire.</p>
+<div class="tableau"><table>
+<thead><tr><th>Bibliothèque</th><th>Version</th><th>Utilité</th></tr></thead>
+<tbody>
+<tr><td><code>streamlit</code></td><td>1.60.0</td><td>Interface du programme</td></tr>
+<tr><td><code>anthropic</code></td><td>0.120.0</td><td>Connexion à l'IA Claude</td></tr>
+<tr><td><code>pandas</code></td><td>2.3.3</td><td>Tableaux de données</td></tr>
+<tr><td><code>numpy</code></td><td>2.3.5</td><td>Calculs</td></tr>
+<tr><td><code>scikit-learn</code></td><td>1.8.0</td><td>Comparaison de textes</td></tr>
+<tr><td><code>requests</code></td><td>2.33</td><td>Connexion aux services en ligne (France Travail, Adzuna)</td></tr>
+<tr><td><code>bcrypt</code></td><td>5.0</td><td>Protection des mots de passe</td></tr>
+<tr><td><code>pypdf</code></td><td>6.6.0</td><td>Lecture des CV PDF</td></tr>
+<tr><td><code>pdfplumber</code></td><td>0.11.9</td><td>Lecture des CV PDF</td></tr>
+<tr><td><code>PyMuPDF</code></td><td>1.26.7</td><td>Lecture des CV PDF et conversion en images</td></tr>
+<tr><td><code>python-docx</code></td><td>1.2.0</td><td>Lecture des CV Word</td></tr>
+<tr><td><code>Pillow</code></td><td>11.3</td><td>Traitement des images</td></tr>
+<tr><td><code>pytesseract</code></td><td>0.3.13</td><td>Lien avec Tesseract, pour les CV scannés</td></tr>
+<tr><td><code>pdf2image</code></td><td>1.17.0</td><td>Lien avec Poppler, pour les CV scannés</td></tr>
+</tbody>
+</table></div>
+<p>Pour les installer à la main : <code>python -m pip install -r requirements.txt</code></p>
+<h2>Installation</h2>
+<ol>
+<li>Installez Python.</li>
+<li>Téléchargez le ZIP complet et choisissez « Extraire tout ». Gardez le script principal <code>AI-Recruteur-Pro-V80.py</code> et les fichiers extraits dans le même dossier.</li>
+<li>Sur Windows, double-cliquez sur <code>lancer.bat</code>. Sur macOS ou Linux, tapez <code>sh lancer.sh</code>. Le premier lancement prend quelques minutes.</li>
+<li>Choisissez votre identifiant et votre mot de passe.</li>
+<li>Collez votre clé API dans la barre de gauche, puis chargez vos CV.</li>
+</ol>
+<h2>Vos données</h2>
+<p>Le programme fonctionne sur votre ordinateur et ne contient pas de compteur. L'auteur ne reçoit aucun CV. Les CV analysés par l'IA sont envoyés à Anthropic avec votre propre clé : informez les candidats. Avec Opus 5.6 et Fable 5.2, Anthropic conserve les données 30 jours.</p>
+<p>Les résultats sont des indications. La décision doit rester humaine.</p>
+<footer>
+<p>Logiciel libre sous licence MIT. Voir aussi <a href="https://titi211179.github.io/verdictif-pro/">Verdictif Pro</a>, le test de personnalité gratuit.</p>
+<p>Ce site utilise GoatCounter pour compter les visites et les clics sur les boutons.</p>
+</footer>
+</main>
+<script>
+  // Compteur de visites, actif seulement sur le site en ligne
+  if (location.hostname === 'titi211179.github.io') {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = 'https://titi2111.goatcounter.com/count';
+    document.body.appendChild(s);
+  }
+</script>
+</body>
+</html>
