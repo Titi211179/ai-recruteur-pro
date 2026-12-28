@@ -44714,7 +44714,13 @@ Score comportemental non évalué. Pour enrichir l'analyse :
 
 else:
     # === ONGLET PROFILER ===
-    controle58.exemple_profiler_public()
+    # Les premières installations V61 ne fournissent pas ce bouton facultatif.
+    _exemple_public = getattr(controle58, "exemple_profiler_public", None)
+    if callable(_exemple_public):
+        _exemple_public()
+    else:
+        st.link_button("Consulter le rapport public de Thierry Djebouri (PDF)",
+                       "https://titi211179.github.io/ai-recruteur-pro/Profiler_Thierry_Djebouri_V61.pdf")
     # V8: Feature gate — Profiler Prédictif requis plan Pro+
     if not has_feature('profiler_predictif'):
         st.markdown("""

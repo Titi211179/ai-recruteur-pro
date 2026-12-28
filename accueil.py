@@ -24,7 +24,13 @@ import hashlib
 st.set_page_config(page_title='AI Recruteur Pro · Vérification',layout='wide')
 st.caption('AI RECRUTEUR PRO   /   V80 · V61')
 st.title('Contrôler un parcours professionnel')
-controle.exemple_profiler_public()
+# Les premières installations V61 ne fournissent pas ce bouton facultatif.
+_exemple_public = getattr(controle, "exemple_profiler_public", None)
+if callable(_exemple_public):
+    _exemple_public()
+else:
+    st.link_button("Consulter le rapport public de Thierry Djebouri (PDF)",
+                   "https://titi211179.github.io/ai-recruteur-pro/Profiler_Thierry_Djebouri_V61.pdf")
 st.write('Comparer un CV aux pièces disponibles. Le nombre de métiers, les périodes sans activité et les missions simultanées ne génèrent aucune pénalité.')
 if 'epoch58' not in st.session_state:st.session_state.epoch58=0
 if st.button('Nouveau dossier'):
