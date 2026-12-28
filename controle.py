@@ -1,4 +1,4 @@
-"""Contrôle documentaire local V60. Aucune notation de personne."""
+"""Contrôle documentaire local V61. Aucune notation de personne."""
 from pathlib import Path
 import veille, projection, parcours
 from functools import lru_cache
@@ -273,7 +273,7 @@ def html_report(report):
     if not report:return ''
     esc=lambda x:html.escape(str(x),quote=True)
     parts=['<section style="font:15px/1.5 system-ui;background:white;color:#162d40;padding:22px;border:1px solid #a9bfca;border-radius:12px;overflow-wrap:anywhere">',
-           '<h2>Vérification documentaire · V60</h2>',
+           '<h2>Vérification documentaire · V61</h2>',
            '<p>Les extraits permettent de retrouver les déclarations. Une répétition ne garantit pas leur exactitude. Les écarts appellent une clarification. Les activités parallèles et les reconversions ne sont pas pénalisées.</p>']
     for src in report['sources']:parts.append(f"<p>{esc(src['id'])} · {esc(src['nom'])} · {esc(src['empreinte'])}</p>")
     parts.append('<h3>Questions à poser</h3>')
@@ -309,7 +309,7 @@ def render(report,token):
 
 def panel(name,cv,groups,token,primary=None):
     import streamlit as st
-    st.subheader('Vérification documentaire · V60')
+    st.subheader('Vérification documentaire · V61')
     st.text(name)
     st.caption('Traitement local. Joindre uniquement les éléments professionnels nécessaires, attribués à cette personne. Ne pas importer de dossier médical ou de contenu privé. Les pièces ne sont pas envoyées à Claude.')
     docs=st.file_uploader('Attestations, autre CV, extrait professionnel, portfolio ou justificatifs',type=['pdf','docx','txt','md','csv'],accept_multiple_files=True,key='pieces'+token)

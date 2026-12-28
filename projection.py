@@ -1,5 +1,6 @@
 """Plan de pratique prospectif, pas de probabilité de réussite individuelle."""
 import math, datetime, re, html
+import transfert
 from modeles import calibrate, stress, exercises
 
 def simulate(tasks,weekly,availability,coaching,autonomy,delay,uncertainty,observations=(),variation=0):
@@ -51,6 +52,8 @@ def ui(report,token):
         with st.expander('Transferts à tester entre missions'):
             st.caption('Mentions communes sur le CV. Vérifier la délimitation des missions et le transfert par un exercice inédit.')
             st.dataframe(report['passerelles'],hide_index=True,width='stretch')
+    transfert.ui(report,token)
+    transfert.atelier(report,token)
     with st.expander('Suivi de mises en situation'):
         st.caption('Exercices comparables et indépendants, ordre chronologique. 1 = critère atteint, 0 = non atteint. Séparer les essais différés et les contextes différents.')
         trials=st.text_area('Nom du test | résultats',placeholder='Diagnostic | 0 1 0 1 1 0',key='trials60'+token,max_chars=3000)
@@ -106,6 +109,8 @@ def report_html(report):
             s+='<h3>'+key.capitalize()+'</h3><p>'+note+'</p>'
             for row in report[key]:
                 s+='<p>'+e(' · '.join(f'{k} = {v}' for k,v in row.items()))+'</p>'
+    s+=transfert.rapport(report.get('transfert'))
+    s+=transfert.rapport_atelier(report.get('atelier'))
     p=report.get('projection')
     if not p:return s
     s+='<h2>Projection de pratique au '+e(p['date'])+'</h2><p>Scénarios conditionnels en heures. Vérifier les acquis par les tests indiqués. Aucune probabilité individuelle.</p>'

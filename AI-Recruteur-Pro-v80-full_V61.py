@@ -44742,7 +44742,7 @@ else:
         show_upgrade_message("Le Profiler Prédictif", "pro")
         st.stop()
     
-    st.info("V60 · Vérification des sources après import du CV. Les hypothèses psychométriques historiques ne constituent ni un diagnostic ni une preuve de fraude. Pour un contrôle sans IA, utiliser le lanceur local dédié.")
+    st.info("V61 · Vérification des sources après import du CV. Les hypothèses psychométriques historiques ne constituent ni un diagnostic ni une preuve de fraude. Pour un contrôle sans IA, utiliser le lanceur local dédié.")
     _reports58 = {}
     # V80: Initialisation des résultats du Profiler dans session_state
     if 'profiler_results' not in st.session_state:

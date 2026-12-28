@@ -1,8 +1,10 @@
-# AI Recruteur Pro V80 · V60
+# AI Recruteur Pro V80 · V61
 
-[Guide des contrôles, recherches et projections](GUIDE_V60.md) · Lancer `lancer_controle.bat` pour le contrôle local sans clé IA. Utiliser `lancer.bat` pour le programme complet.
+[Guide des contrôles, recherches et projections](GUIDE_V61.md) · Lancer `lancer_controle.bat` pour le contrôle local sans clé IA. Utiliser `lancer.bat` pour le programme complet.
 
-V60 repère les passerelles entre missions, compare trois estimations de charge et suit les exercices en situation. [Résultats et limites](GUIDE_V60.md#reproduire-les-essais).
+V61 ajoute un test local de transfert entre contextes et une épreuve métier personnalisée avec essai différé. Voir le [protocole](GUIDE_V61.md#transfert-entre-contextes).
+
+V60 repère les passerelles entre missions, compare trois estimations de charge et suit les exercices en situation. [Résultats et limites](GUIDE_V61.md#reproduire-les-essais).
 **Gratuit et open source.** Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7.
 
 Application Streamlit d'aide au recrutement : analyse de CV, comparaison avec une fiche de poste, préparation d'entretien et exports HTML. Interface en français.
