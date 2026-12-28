@@ -1,4 +1,6 @@
-# AI Recruteur Pro V80
+# AI Recruteur Pro V80 · V59
+
+[Guide des contrôles, recherches et projections](GUIDE_V59.md) · Lancer `lancer_controle.bat` pour le contrôle local sans clé IA. Utiliser `lancer.bat` pour le programme complet.
 
 **Gratuit et open source.** Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7.
 
@@ -17,15 +19,15 @@ Application Streamlit d'aide au recrutement : analyse de CV, comparaison avec un
 
 Ces deux pages web utilisent GoatCounter pour compter les visites. Le programme, lui, ne contient pas de compteur.
 
-## Ce que ce programme a de révolutionnaire
+## Fonctions et limites
 
-AI Recruteur Pro ne se contente pas de trier des CV : il les vérifie, les explique et projette l'avenir du candidat et de l'entreprise.
+Les scénarios servent à préparer un entretien et des exercices mesurables. Ils ne prédisent pas la réussite individuelle.
 
 1. **Deux moteurs qui se contrôlent.** Un algorithme local, aux résultats reproductibles, et l'IA Claude analysent le même CV. Leur désaccord devient un signal : un point à creuser en entretien.
 2. **Une IA qui se corrige.** Le programme compare ses conclusions au texte du CV. Si la concordance est inférieure à 80 %, il lance une correction, et il signale ou retire les compétences introuvables dans le CV.
 3. **Des scénarios d'avenir.** Métiers émergents pour le candidat, tendance d'embauche de l'entreprise, durée d'épanouissement estimée du duo (détail ci-dessous).
-4. **La détection des CV truqués.** Texte blanc, police minuscule, mots-clés cachés dans le PDF, compétences sans preuve, titres gonflés et tournures typiques de l'IA.
-5. **PIPO, le détecteur d'exagération en 5 couches.** Vocabulaire flou, dates incohérentes, poste surdimensionné, style trop parfait. Il n'accuse pas : il propose des questions de vérification.
+4. **Contrôle des pièces.** Comparaison des dates et des mentions, examen des couches PDF, repérage de textes masqués et d’instructions apparentes.
+5. **Référentiel extensible.** Les termes à clarifier peuvent être consultés sur ESCO, Wikipédia et PyPI après sélection. L’ancien score PIPO a été neutralisé dans NeuroProfiler.
 6. **Le crash test d'entretien.** Des questions sur mesure (véracité, mise en situation, motivation), avec la réponse attendue et les pièges courants.
 7. **Le sparring du recruteur.** 12 questions, les angles morts du profil et un écran de décision qui se lit en quelques secondes.
 8. **La fiche de poste passée au crible.** Elle est notée et améliorée avant même la lecture du premier CV.
@@ -40,8 +42,8 @@ AI Recruteur Pro croise un algorithme d'analyse de profil et l'IA pour construir
 
 | | Horizon | Ce que montre le scénario |
 |---|---|---|
-| **Candidat** | 2025-2027 | Métiers émergents accessibles et compétences à développer |
-| **Candidat** | 2028-2030 | Métiers de demain et transformation nécessaire |
+| **Candidat** | 0 à 12 mois | Métiers émergents accessibles et compétences à développer |
+| **Candidat** | 12 à 36 mois | Métiers de demain et transformation nécessaire |
 | **Entreprise** | 6 à 12 mois | Tendance d'embauche et projets créateurs de postes |
 | **Entreprise** | 2 à 5 ans | Direction stratégique et opportunités pour ce candidat |
 | **Les deux ensemble** | Moins de 1 an, 1 à 3 ans, plus de 3 ans | Compatibilité, frictions possibles et durée d'épanouissement estimée |
@@ -50,7 +52,7 @@ Ces scénarios sont des estimations pour préparer l'échange, pas des certitude
 
 ## Installation
 
-Il faut [Python 3.11 ou plus récent](https://www.python.org/downloads/) et une [clé API Claude](https://platform.claude.com). La clé est facturée à l'usage par Anthropic ; le programme, lui, est gratuit.
+Installer [Python 3.12](https://www.python.org/downloads/). Les modules Claude nécessitent une [clé API](https://platform.claude.com). La clé est facturée à l'usage par Anthropic ; le programme, lui, est gratuit.
 
 1. Cliquez sur **Code**, puis **Download ZIP**, et décompressez le dossier.
 2. Sur Windows, double-cliquez sur `lancer.bat`. Sur macOS ou Linux, tapez `sh lancer.sh`. La première installation prend quelques minutes.

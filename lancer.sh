@@ -5,4 +5,4 @@ if [ ! -f .venv/installe.ok ]; then
   python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt || exit 1
   touch .venv/installe.ok
 fi
-exec .venv/bin/python -m streamlit run AI-Recruteur-Pro-v80-full_V56.py --server.address localhost --browser.gatherUsageStats false "$@"
+exec .venv/bin/python -m streamlit run AI-Recruteur-Pro-v80-full_V59.py --server.address localhost --browser.gatherUsageStats false "$@"

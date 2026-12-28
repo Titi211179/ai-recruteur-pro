@@ -265,7 +265,7 @@
     <div class="header-inner">
         <div class="logo">🧠</div>
         <h1>AI Recruteur Pro</h1>
-        <span class="ver">V80-Full — Multi-Tenant BYOK — Build Fév. 2026</span>
+        <span class="ver">V80 · Révision V59</span>
         <p class="sub">Notice Interactive — 22 onglets — 54 000+ lignes — 3 000+ marqueurs — NeuroProfiler V7.3 — 38 dimensions</p>
     </div>
 </header>
@@ -288,7 +288,7 @@
         <button class="tab-btn" data-tab="equipe">👥 Compatibilité</button>
         <button class="tab-btn" data-tab="neuro">🧬 NeuroProfiler</button>
         <button class="tab-btn" data-tab="decision">⚡ Aide Décision V71</button>
-        <button class="tab-btn" data-tab="pipo">🛡️ PIPO Detector</button>
+        <button class="tab-btn" data-tab="pipo">V59 · Vérification</button>
         <button class="tab-btn" data-tab="ml">🤖 ML & V75</button>
         <button class="tab-btn" data-tab="exports">📥 Exports</button>
         <button class="tab-btn" data-tab="erreurs">⚠️ Erreurs</button>
@@ -1424,106 +1424,13 @@
 </div>
 
 <!-- ═══════════════════════ PIPO ═══════════════════════ -->
-<div class="tab-pane" id="pipo">
-    <div class="sec">
-        <div class="sec-head">
-            <div class="sec-ico re">🛡️</div>
-            <div><h2>PIPO Detector — 5 Couches</h2></div>
-        </div>
-        <p>Détection des CV gonflés, mensongers ou générés par IA. <strong>Le PIPO ne dit pas "ce candidat ment"</strong> — il dit "voici les points à vérifier, et comment".</p>
-
-        <h3>🔍 Les 5 Couches</h3>
-        <div class="cg">
-            <div class="cd"><div class="cd-i">🌫️</div><h4>L1 — Linguistique</h4><p>98 marqueurs de vocabulaire flou. Calibré par expérience.</p></div>
-            <div class="cd"><div class="cd-i">📅</div><h4>L2 — Chronologique</h4><p>Gaps, chevauchements, inflation temporelle, dates impossibles.</p></div>
-            <div class="cd"><div class="cd-i">📊</div><h4>L3 — Sur-dimensionnement</h4><p>Budget incohérent, titre C-level sans vocabulaire stratégique.</p></div>
-            <div class="cd"><div class="cd-i">🤖</div><h4>L4 — IA Renforcée</h4><p>182+ marqueurs ChatGPT, homogénéité de style, absence d'idiolect.</p></div>
-            <div class="cd"><div class="cd-i">💬</div><h4>L5 — Questions Recruteur</h4><p>Chaque alerte → question d'entretien ciblée + méthode vérification.</p></div>
-        </div>
-
-        <h3>🚦 Niveaux de Vigilance</h3>
-        <table class="tbl">
-            <thead><tr><th>Niveau</th><th>Score</th><th>Action</th></tr></thead>
-            <tbody>
-                <tr><td><span class="badge b-ok">🟢 RAS</span></td><td>&lt; 5</td><td>Procéder normalement</td></tr>
-                <tr><td><span class="badge b-in">🟡 À vérifier</span></td><td>5-14</td><td>Questions ciblées en entretien</td></tr>
-                <tr><td><span class="badge b-wa">🟠 Vigilance</span></td><td>15-29</td><td>Vérifier diplômes + références</td></tr>
-                <tr><td><span class="badge b-cr">🔴 Alerte</span></td><td>≥ 30</td><td>Vérification complète obligatoire</td></tr>
-            </tbody>
-        </table>
-
-        <h3>⚖️ Base Juridique</h3>
-        <p><strong>Art. L1221-6 :</strong> Le candidat est "tenu de répondre de bonne foi". Présenter son CV "sous un jour flatteur" n'est PAS frauduleux. Seul mensonge DÉCISIF + incompétence PROUVÉE = licenciement.</p>
-    </div>
-</div>
-
-<!-- ═══════════════════════ ML & V75 ═══════════════════════ -->
-<div class="tab-pane" id="ml">
-    <div class="sec">
-        <div class="sec-head">
-            <div class="sec-ico gr">🤖</div>
-            <div><h2>V80 — ML Supervisé, Croisements 2D/3D/4D, SIRENE, Industriel</h2></div>
-        </div>
-
-        <h3>🤖 PipoMLScorer</h3>
-        <div class="cg">
-            <div class="cd"><div class="cd-i">🌳</div><h4>RandomForest (200 arbres)</h4><p>Scoring ensemble : 60% règles + 40% ML. max_depth=12. Cross-validation 5-fold avec MAE.</p></div>
-            <div class="cd"><div class="cd-i">📊</div><h4>30+ Features + 5 dérivées</h4><p>Métriques V80 + features croisées. Feature importance + explainability humaine.</p></div>
-            <div class="cd"><div class="cd-i">🔍</div><h4>IsolationForest</h4><p>Détection outliers (5% contamination). Auto-calibration seuils par percentiles (P75/P85/P92/P97).</p></div>
-            <div class="cd"><div class="cd-i">💾</div><h4>Save/Load & Model Card</h4><p>Export modèle pickle. Model card intégrée pour transparence et audit. Fallback graceful si sklearn absent.</p></div>
-        </div>
-
-        <h3>🔗 Croisements 4D</h3>
-        <table class="tbl">
-            <thead><tr><th>#</th><th>Dimensions</th><th>Détecte</th></tr></thead>
-            <tbody>
-                <tr><td>4D #1</td><td>Secteur × Génération × Géo × PIPO</td><td>Patterns sectoriels suspects</td></tr>
-                <tr><td>4D #2</td><td>Géo × Secteur × AI × Entreprises</td><td>CV fabriqué de A à Z</td></tr>
-                <tr><td>4D #3</td><td>Niveau × Secteur × SIRENE × PIPO</td><td>Parcours senior fabriqué</td></tr>
-                <tr><td>4D #4</td><td>HPI × Génération × Style × Secteur</td><td>CV rédigé par un tiers</td></tr>
-                <tr><td>4D #5</td><td>Géo × Génération × XP × Secteur</td><td>Consultant permanent suspect</td></tr>
-            </tbody>
-        </table>
-
-        <h3>🔗 Croisements 3D</h3>
-        <table class="tbl">
-            <thead><tr><th>#</th><th>Dimensions</th><th>Détecte</th></tr></thead>
-            <tbody>
-                <tr><td>3D #1</td><td>Secteur × Génération × PIPO</td><td>Junior tech + PIPO = suspect ×3</td></tr>
-                <tr><td>3D #2</td><td>Géo × Secteur × Style</td><td>Québécois startup + anglo = normal ×2</td></tr>
-                <tr><td>3D #3</td><td>Neuro × Secteur × Niveau</td><td>HPI dirigeant R&D = archi-normal</td></tr>
-            </tbody>
-        </table>
-
-        <h3>🔗 Croisements 2D (8 axes)</h3>
-        <p>8 croisements double-axe incluant : Parcours × Génération, Géo-Culturel × Style, Neuroatypique × Fonction, et 5 autres combinaisons calibrées. Ces croisements atténuent les faux positifs en contextualisant les scores PIPO selon les paramètres du candidat.</p>
-
-        <h3>🏢 API SIRENE / INSEE</h3>
-        <p>Vérification automatique : existence SIREN, état (active/cessée), cohérence NAF + effectifs vs management revendiqué.</p>
-
-        <h3>🏭 Compétences Industrielles (200+)</h3>
-        <div class="cg">
-            <div class="cd"><div class="cd-i">⚡</div><h4>Automation & SCADA</h4><p>SCADA, DCS, PLC, Siemens, Modbus, MES...</p></div>
-            <div class="cd"><div class="cd-i">🔧</div><h4>Maintenance</h4><p>GMAO, AMDEC, TPM, Lean, Six Sigma, PDCA...</p></div>
-            <div class="cd"><div class="cd-i">❄️</div><h4>HVAC & Énergie</h4><p>CVC, PAC, RE2020, chaudières, biomasse...</p></div>
-            <div class="cd"><div class="cd-i">📜</div><h4>Normes</h4><p>ISO, ATEX, ICPE, Seveso, HACCP, IFS...</p></div>
-        </div>
-
-        <h3>🌍 Profils Géo-Culturels</h3>
-        <table class="tbl">
-            <thead><tr><th>Profil</th><th>Ajustement</th></tr></thead>
-            <tbody>
-                <tr><td>🇨🇦 Québec</td><td>Tolérance anglicismes +50%</td></tr>
-                <tr><td>🇲🇦 Afrique du Nord</td><td>Bi/trilinguisme attendu</td></tr>
-                <tr><td>🇨🇭 Suisse</td><td>Formalisme élevé, multi-langues</td></tr>
-                <tr><td>🇧🇪 Belgique</td><td>Bilinguisme FR/NL attendu</td></tr>
-                <tr><td>🌍 Afrique subsaharienne</td><td>Formalisme +8, parcours internationaux</td></tr>
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- ═══════════════════════ EXPORTS ═══════════════════════ -->
+<div class="tab-pane" id="pipo"><div class="sec">
+<h2>Vérification documentaire et scénarios V59</h2>
+<p>L’ancien indice PIPO est désactivé dans NeuroProfiler. Les passages historiques de cette notice sur cet indice ne s’appliquent plus à ce module.</p>
+<h3>Comparer les pièces</h3><p>Ouvrir le dossier du CV dans le Profiler ou lancer le contrôle autonome. Joindre les justificatifs professionnels pertinents et consulter les extraits avant toute conclusion.</p>
+<h3>Compléter le lexique</h3><p>Ne sélectionner que des termes génériques pour la recherche. Vérifier chaque définition et sa source avant mémorisation. Cette opération ne valide aucune expérience.</p>
+<h3>Projections</h3><p>Définir une charge et un exercice observable par objectif. Comparer les scénarios et les échéances. Les résultats restent conditionnels.</p>
+<a href="https://github.com/Titi211179/ai-recruteur-pro/blob/main/GUIDE_V59.md">Guide détaillé</a></div></div>
 <div class="tab-pane" id="exports">
     <div class="sec">
         <div class="sec-head">

@@ -1,0 +1,49 @@
+﻿Famille;Mention CV;Exigence;Attendu;V80;TalentLens;pyresparser + égalité;V80 offres
+Identique;Python;Python;1;1;1;1;1
+Identique;SQL;SQL;1;1;1;1;1
+Identique;Excel;Excel;1;1;1;1;1
+Identique;Java;Java;1;1;1;1;1
+Identique;AutoCAD;AutoCAD;1;1;1;1;1
+Identique;PowerPoint;PowerPoint;1;1;1;1;1
+Identique;Maintenance;Maintenance;1;1;1;0;1
+Identique;Paie;Paie;1;1;1;0;1
+Identique;Soudure;Soudure;1;1;1;0;1
+Identique;Élagage;Élagage;1;1;1;0;1
+Identique;Recrutement;Recrutement;1;1;1;0;1
+Identique;Docker;Docker;1;1;1;1;1
+Abréviation;JS;JavaScript;1;0;1;0;0
+Abréviation;TS;TypeScript;1;0;1;0;0
+Abréviation;K8s;Kubernetes;1;0;1;0;0
+Abréviation;ML;Machine Learning;1;0;1;0;0
+Abréviation;AWS;Amazon Web Services;1;0;1;0;0
+Abréviation;NLP;Natural Language Processing;1;0;1;0;0
+Abréviation;IA;Intelligence artificielle;1;0;0;0;0
+Abréviation;RH;Ressources humaines;1;0;0;0;0
+Abréviation;BTP;Bâtiment et travaux publics;1;0;0;0;0
+Abréviation;SST;Sauveteur secouriste du travail;1;0;0;0;0
+Abréviation;CAO;Conception assistée par ordinateur;1;0;0;0;0
+Abréviation;DAO;Dessin assisté par ordinateur;1;0;0;0;0
+Proximité trompeuse;JavaScript;Java;0;1;1;0;0
+Proximité trompeuse;NoSQL;SQL;0;1;1;0;0
+Proximité trompeuse;WordPress;Word;0;1;1;0;0
+Proximité trompeuse;Excellence;Excel;0;1;1;0;0
+Proximité trompeuse;ISOlement;ISO;0;1;1;0;0
+Proximité trompeuse;Fragile;Agile;0;1;1;0;0
+Proximité trompeuse;Nettoyage;R;0;0;0;0;0
+Proximité trompeuse;Django;Go;0;1;1;0;0
+Proximité trompeuse;React;C;0;1;1;0;0
+Proximité trompeuse;Gestion;Git;0;0;0;0;0
+Proximité trompeuse;Marketing;R;0;1;1;0;0
+Proximité trompeuse;Pompier;PM;0;0;0;0;0
+Distinct;Excel;Java;0;0;0;0;0
+Distinct;Python;Recrutement;0;0;0;0;0
+Distinct;Docker;Élagage;0;0;0;0;0
+Distinct;Maçonnerie;SQL;0;0;0;0;0
+Distinct;Peinture;Docker;0;0;0;0;0
+Distinct;SQL;Soudure;0;0;0;0;0
+Distinct;Paie;AutoCAD;0;0;0;0;0
+Distinct;Élagage;Excel;0;0;0;0;0
+Distinct;Vente;Python;0;0;0;0;0
+Distinct;Java;Paie;0;0;0;0;0
+Distinct;AutoCAD;Vente;0;0;0;0;0
+Distinct;Logistique;Maintenance;0;0;0;0;0

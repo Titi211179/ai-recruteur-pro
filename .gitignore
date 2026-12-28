@@ -14,3 +14,8 @@ venv/
 *.xlsx
 # Comptes locaux : ne jamais publier
 comptes_locaux.json*
+
+!rome.csv
+!competences.csv
+*.sqlite*
+*.db

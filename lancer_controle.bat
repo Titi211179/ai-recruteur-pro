@@ -1,0 +1,12 @@
+@echo off
+cd /d "%~dp0"
+title AI Recruteur Pro
+where python >nul 2>nul || (echo Python est introuvable. Installez Python 3.11 ou plus recent depuis https://www.python.org en cochant "Add Python to PATH". & pause & exit /b 1)
+if not exist ".venv\installe.ok" (
+  echo Premiere installation : cela peut prendre plusieurs minutes...
+  python -m venv .venv || (pause & exit /b 1)
+  ".venv\Scripts\python" -m pip install --disable-pip-version-check -r requirements.txt || (echo Installation interrompue. Verifiez la connexion Internet puis relancez. & pause & exit /b 1)
+  echo ok> ".venv\installe.ok"
+)
+".venv\Scripts\python" -m streamlit run "accueil.py" --server.address localhost --browser.gatherUsageStats false %*
+pause

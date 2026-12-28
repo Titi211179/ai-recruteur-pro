@@ -1,0 +1,4 @@
+Pièce fictive
+Mission : Atelier A | Charpentier | 2021-2023
+Diplôme : BTS Bâtiment | Lycée Exemple | 2016
+Utilisation de Python
