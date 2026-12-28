@@ -1,7 +1,7 @@
 # Versions testées avec le programme.
 # Ne pas mettre anthropic en version 2 : elle refuse le réglage "temperature" utilisé ici.
 anthropic==0.120.0
-streamlit~=1.60.0
+streamlit~=1.69.0
 pandas~=2.3.3
 numpy~=2.3.5
 requests~=2.33

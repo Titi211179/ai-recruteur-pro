@@ -1,12 +1,20 @@
-# AI Recruteur Pro V80
+# AI Recruteur Pro V83
 
-[![Télécharger V80 (ZIP)](https://img.shields.io/badge/Télécharger-V80%20ZIP-238636?style=for-the-badge)](https://github.com/Titi211179/ai-recruteur-pro/archive/refs/heads/main.zip)
+[![Télécharger V83 (ZIP)](https://img.shields.io/badge/Télécharger-V83%20ZIP-238636?style=for-the-badge)](https://github.com/Titi211179/ai-recruteur-pro/archive/refs/heads/main.zip)
 
 [**Page officielle de téléchargement et installation**](https://titi211179.github.io/ai-recruteur-pro/) · [Télécharger directement le ZIP](https://github.com/Titi211179/ai-recruteur-pro/archive/refs/heads/main.zip)
 
 **Gratuit et open source.** Créé par Thierry Djebouri en 4 semaines de codage avec Claude Opus 4.7.
 
 Application Streamlit d'aide au recrutement : analyse de CV, comparaison avec une fiche de poste, préparation d'entretien et exports HTML. Interface en français.
+
+## Nouveautés de la V83
+
+- **Trajectoire du candidat** : compétences transversales, leur évolution (émergente, en hausse, stable, en recul) et pistes de métiers, calculées sur votre ordinateur, sans appel à l'IA.
+- **Vitesse d'apprentissage inter-domaines** : indice expérimental, non validé. Un banc de mesure intégré permet de le tester sur vos propres CV.
+- **Compétences prouvées** : chacune est rattachée à une phrase du CV. « Pas de pratique de Python » ne compte plus comme une compétence.
+- **Rapport Profiler fiabilisé** : une réponse incomplète de l'IA ne bloque plus le rapport, les verdicts sont cohérents, et une panne de l'analyse du marché s'affiche au lieu d'être masquée par un score.
+- **Années d'expérience** calculées sans compter deux fois les périodes qui se chevauchent.
 
 ## Fonctions
 
@@ -17,11 +25,11 @@ Application Streamlit d'aide au recrutement : analyse de CV, comparaison avec un
 - Offres et données du marché : France Travail et Adzuna
 - Gestion des comptes et des forfaits
 
-Mode d'emploi : [Notice_AI_Recruteur_Pro_V80.html](Notice_AI_Recruteur_Pro_V80.html), à télécharger puis à ouvrir dans un navigateur.
+Mode d'emploi : [Notice_AI_Recruteur_Pro_V83.html](Notice_AI_Recruteur_Pro_V83.html), à télécharger puis à ouvrir dans un navigateur.
 
-## Ce que ce programme a de révolutionnaire
+## Ce que le programme apporte
 
-AI Recruteur Pro ne se contente pas de trier des CV : il les vérifie, les explique et projette l'avenir du candidat et de l'entreprise.
+AI Recruteur Pro ne se contente pas de trier des CV : il signale les points à vérifier, les explique et propose des scénarios pour le candidat et l'entreprise.
 
 1. **Deux moteurs qui se contrôlent.** Un algorithme local, aux résultats reproductibles, et l'IA Claude analysent le même CV. Leur désaccord devient un signal : un point à creuser en entretien.
 2. **Une IA qui se corrige.** Le programme compare ses conclusions au texte du CV. Si la concordance est inférieure à 80 %, il lance une correction, et il signale ou retire les compétences introuvables dans le CV.
@@ -42,8 +50,8 @@ AI Recruteur Pro croise un algorithme d'analyse de profil et l'IA pour construir
 
 | | Horizon | Ce que montre le scénario |
 |---|---|---|
-| **Candidat** | 2025-2027 | Métiers émergents accessibles et compétences à développer |
-| **Candidat** | 2028-2030 | Métiers de demain et transformation nécessaire |
+| **Candidat** | 0 à 12 mois | Métiers émergents accessibles et compétences à développer |
+| **Candidat** | 12 à 36 mois | Métiers de demain et transformation nécessaire |
 | **Entreprise** | 6 à 12 mois | Tendance d'embauche et projets créateurs de postes |
 | **Entreprise** | 2 à 5 ans | Direction stratégique et opportunités pour ce candidat |
 | **Les deux ensemble** | Moins de 1 an, 1 à 3 ans, plus de 3 ans | Compatibilité, frictions possibles et durée d'épanouissement estimée |
@@ -52,11 +60,11 @@ Ces scénarios sont des estimations pour préparer l'échange, pas des certitude
 
 ## Installation
 
-Il faut [Python 3.11 ou plus récent](https://www.python.org/downloads/) et une [clé API Claude](https://platform.claude.com). La clé est facturée à l'usage par Anthropic ; le programme, lui, est gratuit.
+Il faut [Python 3.12 ou plus récent](https://www.python.org/downloads/) et une [clé API Claude](https://platform.claude.com). La clé est facturée à l'usage par Anthropic ; le programme, lui, est gratuit.
 
 1. Cliquez sur **Code**, puis **Download ZIP**, et décompressez le dossier.
 2. Sur Windows, double-cliquez sur `lancer.bat`. Sur macOS ou Linux, tapez `sh lancer.sh`. La première installation prend quelques minutes.
-3. Choisissez votre identifiant et votre mot de passe.
+3. Choisissez votre identifiant et votre mot de passe, puis acceptez les conditions d'utilisation.
 4. Collez votre clé API Claude dans la barre de gauche, puis chargez vos CV.
 
 Pour l'analyse CV Essentiel, la barre de gauche permet de choisir le modèle Claude. **Opus 5.6** est utilisé par défaut ; **Fable 5.2** est le plus puissant, mais aussi le plus cher. Le mode Profiler utilise Sonnet 5.6. Avec Opus 5.6 et Fable 5.2, Anthropic conserve les données 30 jours.
@@ -82,7 +90,7 @@ Le programme est prévu pour un usage sur votre ordinateur. Si vous l'installez 
 - Les CV analysés par l'IA sont envoyés à l'API d'Anthropic. Informez les candidats.
 - N'utilisez jamais les indices HPI, TDAH, DYS, TSA ou l'origine pour choisir ou écarter une personne : c'est interdit par la loi dans de nombreux pays.
 - Les profils psychométriques sont déduits du texte du CV. Ce sont des indications, pas un test validé : la décision doit rester humaine.
-- Les CV sont des données personnelles (RGPD). En Europe, l'IA de recrutement relève des systèmes à haut risque de l'AI Act.
+- Outil gratuit, fourni tel quel, sans garantie ni support. Les résultats sont des estimations automatiques, à vérifier : ni diagnostic, ni décision. La personne qui utilise l'outil est seule responsable des CV analysés, des résultats et de leur usage.
 
 ## Auteur et licence
 
